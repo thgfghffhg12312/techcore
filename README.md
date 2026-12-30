@@ -113,6 +113,11 @@ The current implementation includes:
 4. **Integration testing** - With PyTorch reference implementation
 5. **Performance benchmarking** - Full 600M model benchmarking
 
+## Training performance & memory
+
+See [TRAINING_PERFORMANCE.md](TRAINING_PERFORMANCE.md) for chunked LM head + CE,
+DDP `no_sync`, fused AdamW, native GQA, and the `trainer/memory_budget.py` advisor.
+
 ## Requirements
 
 - Rust 1.70+ with Cargo

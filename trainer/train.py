@@ -19,6 +19,9 @@ Examples:
 """
 
 import argparse
+import contextlib
+import functools
+import inspect
 import json
 import math
 import os
@@ -51,6 +54,27 @@ CONFIGS = {
 VOCAB_SIZE = 32768
 ROPE_THETA = 100000.0
 EPS = 1e-5
+DEFAULT_LM_CHUNK_SIZE = 512
+
+
+def _detect_sdpa_gqa():
+    """torch >= 2.5 supports native GQA in SDPA without expanded K/V."""
+    try:
+        if "enable_gqa" in inspect.signature(F.scaled_dot_product_attention).parameters:
+            return True
+    except (ValueError, TypeError):
+        pass
+    try:
+        q = torch.zeros(1, 2, 2, 2)
+        k = torch.zeros(1, 1, 2, 2)
+        v = torch.zeros(1, 1, 2, 2)
+        F.scaled_dot_product_attention(q, k, v, is_causal=True, enable_gqa=True)
+        return True
+    except (TypeError, RuntimeError):
+        return False
+
+
+_SDPA_SUPPORTS_GQA = _detect_sdpa_gqa()
 
 # Checkpoint/resume contract.
 # checkpoint.pt is the single source of truth. model.safetensors/config.json are
@@ -65,7 +89,8 @@ RESUME_ALLOWED_CHANGE_ARGS = (
     "save_every", "eval_every", "allow_legacy_resume", "data_dir",
     "train_bin", "sft_tokens_bin", "sft_mask_bin",
     "val_train_bin", "val_sft_tokens_bin", "val_sft_mask_bin",
-    "v3_manifest", "v3_root",
+    "v3_manifest", "v3_root", "lm_chunk_size", "native_gqa",
+    "fsdp", "fsdp_sharding", "fsdp_cpu_offload",
 )
 
 
@@ -93,7 +118,7 @@ def apply_rope(x, cos, sin):
 
 
 class Layer(nn.Module):
-    def __init__(self, cfg):
+    def __init__(self, cfg, native_gqa=False):
         super().__init__()
         d = cfg["d_model"]
         d_ff = cfg["d_ff"]
@@ -102,6 +127,9 @@ class Layer(nn.Module):
         self.n_kv_heads = cfg["n_kv_heads"]
         self.head_dim = d // cfg["n_heads"]
         self.n_groups = cfg["n_heads"] // cfg["n_kv_heads"]
+        self.native_gqa = bool(
+            native_gqa and _SDPA_SUPPORTS_GQA and self.n_groups > 1
+        )
 
         self.ln1 = RMSNorm(d)
         self.wq = nn.Linear(d, d, bias=False)
@@ -124,17 +152,24 @@ class Layer(nn.Module):
         q = apply_rope(q, cos, sin)
         k = apply_rope(k, cos, sin)
 
-        # GQA: every KV head is shared by n_groups query heads
-        if self.n_groups > 1:
-            k = k.repeat_interleave(self.n_groups, dim=2)
-            v = v.repeat_interleave(self.n_groups, dim=2)
-
-        # [B, T, H, hd] -> [B, H, T, hd]
-        q = q.transpose(1, 2)
-        k = k.transpose(1, 2)
-        v = v.transpose(1, 2)
-
-        ctx = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        if self.native_gqa:
+            # [B, T, H, hd] -> [B, H, T, hd]
+            q = q.transpose(1, 2)
+            k = k.transpose(1, 2)
+            v = v.transpose(1, 2)
+            # Native SDPA GQA keeps K/V at n_kv_heads instead of materialising
+            # the repeat_interleave expansion for backward.
+            ctx = F.scaled_dot_product_attention(q, k, v, is_causal=True, enable_gqa=True)
+        else:
+            # GQA: every KV head is shared by n_groups query heads
+            if self.n_groups > 1:
+                k = k.repeat_interleave(self.n_groups, dim=2)
+                v = v.repeat_interleave(self.n_groups, dim=2)
+            # [B, T, H, hd] -> [B, H, T, hd]
+            q = q.transpose(1, 2)
+            k = k.transpose(1, 2)
+            v = v.transpose(1, 2)
+            ctx = F.scaled_dot_product_attention(q, k, v, is_causal=True)
         ctx = ctx.transpose(1, 2).contiguous().view(B, T, D)
         x = x + self.wo(ctx)
 
@@ -144,13 +179,15 @@ class Layer(nn.Module):
 
 
 class TechCoreLM(nn.Module):
-    def __init__(self, cfg, grad_checkpoint=False):
+    def __init__(self, cfg, grad_checkpoint=False, native_gqa=False):
         super().__init__()
         self.cfg = dict(cfg)
         self.grad_checkpoint = grad_checkpoint
         d = cfg["d_model"]
         self.embed_tokens = nn.Embedding(VOCAB_SIZE, d)
-        self.layers = nn.ModuleList([Layer(cfg) for _ in range(cfg["n_layers"])])
+        self.layers = nn.ModuleList(
+            [Layer(cfg, native_gqa=native_gqa) for _ in range(cfg["n_layers"])]
+        )
         self.ln_final = RMSNorm(d)
         self.lm_head = nn.Linear(d, VOCAB_SIZE, bias=False)
         # tied embeddings: same Parameter object in embed_tokens and lm_head
@@ -174,7 +211,8 @@ class TechCoreLM(nn.Module):
             else:
                 nn.init.normal_(p, mean=0.0, std=0.02)
 
-    def forward(self, tokens):
+    def forward_hidden(self, tokens):
+        """Final RMSNorm hidden states [B, T, d_model] (before tied lm_head)."""
         B, T = tokens.shape
         x = self.embed_tokens(tokens)
         cos = self.rope_cos[:, :T]
@@ -185,8 +223,78 @@ class TechCoreLM(nn.Module):
                 x = torch.utils.checkpoint.checkpoint(layer, x, cos, sin, use_reentrant=False)
             else:
                 x = layer(x, cos, sin)
-        x = self.ln_final(x)
-        return self.lm_head(x)
+        return self.ln_final(x)
+
+    def forward(self, tokens, targets=None, lm_chunk_size=0, ignore_index=-100,
+                use_amp=False, reduction="mean"):
+        """Logits path when `targets is None`, otherwise the training loss.
+
+        The targets path computes the full model + chunked tied-LM-head CE
+        *inside* this forward so that DDP/FSDP wrappers see a normal forward
+        call (required for grad sync, `no_sync()` and FSDP param all-gathers).
+        """
+        if targets is None:
+            return self.lm_head(self.forward_hidden(tokens))
+        with autocast_ctx(use_amp):
+            hidden = self.forward_hidden(tokens)
+        if reduction == "sum":
+            return chunked_lm_head_ce_sum(
+                self, hidden, targets, lm_chunk_size, ignore_index, use_amp
+            )
+        return chunked_lm_head_ce(
+            self, hidden, targets, lm_chunk_size, ignore_index, use_amp
+        )
+
+
+def _lm_head_ce_chunk(h_chunk, y_chunk, weight, ignore_index, use_amp):
+    """One chunk of tied LM head + cross-entropy (sum of token NLLs)."""
+    with autocast_ctx(use_amp):
+        logits = F.linear(h_chunk, weight)
+    return F.cross_entropy(
+        logits, y_chunk, ignore_index=ignore_index, reduction="sum"
+    )
+
+
+def chunked_lm_head_ce_sum(model, hidden, targets, chunk_size, ignore_index=-100,
+                           use_amp=False):
+    """Sum of token NLLs through the tied LM head without full [B*T, V] logits.
+
+    Full-logits path allocates `[B*T, V]` logits plus a same-sized softmax/
+    backward buffer (for seq=2048, V=32768, fp32 that is ~268 MB x 2-3).
+    With `chunk_size > 0`, the flatten(B*T) dimension is split into chunks and
+    each chunk's LM-head + CE is checkpointed: on backward only one chunk of
+    logits is materialised at a time, so peak memory is O(chunk_size * V)
+    instead of O(B*T*V).  `chunk_size <= 0` selects the legacy full-logits path.
+    """
+    B, T, D = hidden.shape
+    h = hidden.reshape(-1, D)
+    y = targets.reshape(-1)
+    weight = unwrap(model).lm_head.weight
+    if chunk_size <= 0 or h.shape[0] <= chunk_size:
+        return _lm_head_ce_chunk(h, y, weight, ignore_index, use_amp)
+    total = None
+    for start in range(0, h.shape[0], chunk_size):
+        loss_c = torch.utils.checkpoint.checkpoint(
+            _lm_head_ce_chunk,
+            h[start:start + chunk_size],
+            y[start:start + chunk_size],
+            weight,
+            ignore_index,
+            use_amp,
+            use_reentrant=False,
+        )
+        total = loss_c if total is None else total + loss_c
+    return total
+
+
+def chunked_lm_head_ce(model, hidden, targets, chunk_size, ignore_index=-100,
+                       use_amp=False):
+    """Mean cross-entropy over non-ignored tokens (matches F.cross_entropy)."""
+    loss_sum = chunked_lm_head_ce_sum(
+        model, hidden, targets, chunk_size, ignore_index, use_amp
+    )
+    n_valid = int((targets.reshape(-1) != ignore_index).sum().item())
+    return loss_sum / max(n_valid, 1)
 
 
 # ---------------------------------------------------------------------------
@@ -739,6 +847,253 @@ def data_meta_for(batcher, mode):
     }
 
 
+# ---------------------------------------------------------------------------
+# FSDP (ZeRO-3 style sharding) -- required for 1.5B/9B: DDP replicates
+# weights+grads+AdamW state on every rank (~16 B/param/rank => 22.5 GB per GPU
+# at 1.5B, 137-142 GB at 9B, which does not fit any single accelerator).
+# FSDP shards all three across ranks; per-rank steady state is
+# ~16 B/param/world_size, and rank-local CPU RAM offload is available.
+# ---------------------------------------------------------------------------
+
+FSDP_SHARDING_STRATEGIES = {
+    "full": "FULL_SHARD",          # ZeRO-3: shard params, grads, optimizer state
+    "grad_op": "SHARD_GRAD_OP",    # ZeRO-2: shard grads+optimizer, replicate params
+    "hybrid": "HYBRID_SHARD",      # shard within a node, replicate across nodes
+}
+FSDP_SHARD_DIR = "fsdp_shards"
+FSDP_FORMAT = "fsdp"
+
+
+def _fsdp_imports():
+    try:
+        import torch.distributed.fsdp as _fsdp
+        from torch.distributed.fsdp import (
+            BackwardPrefetch,
+            CPUOffload,
+            FullyShardedDataParallel,
+            MixedPrecision,
+            ShardingStrategy,
+        )
+        from torch.distributed.fsdp.wrap import transformer_auto_wrap_policy
+        import torch.distributed.checkpoint as _dcp
+        from torch.distributed.checkpoint.state_dict import (
+            StateDictOptions,
+            get_model_state_dict,
+            get_state_dict,
+            set_state_dict,
+        )
+    except ImportError as exc:  # pragma: no cover - torch build without FSDP
+        raise RuntimeError(
+            f"--fsdp requires a torch build with FSDP support: {exc}"
+        ) from exc
+    strategies = {
+        "full": _fsdp.ShardingStrategy.FULL_SHARD,
+        "grad_op": _fsdp.ShardingStrategy.SHARD_GRAD_OP,
+        "hybrid": _fsdp.ShardingStrategy.HYBRID_SHARD,
+    }
+    return {
+        "fsdp": FullyShardedDataParallel,
+        "strategies": strategies,
+        "auto_wrap": transformer_auto_wrap_policy,
+        "cpu_offload": CPUOffload,
+        "mixed_precision": MixedPrecision,
+        "backward_prefetch": BackwardPrefetch,
+        "dcp": _dcp,
+        "state_dict_options": StateDictOptions,
+        "get_model_state_dict": get_model_state_dict,
+        "get_state_dict": get_state_dict,
+        "set_state_dict": set_state_dict,
+    }
+
+
+def build_fsdp_model(model, args, device, use_cuda, use_amp):
+    """Wrap TechCoreLM with FSDP; each transformer Layer becomes a shard unit."""
+    if not use_cuda:
+        raise RuntimeError("--fsdp requires CUDA GPUs (torch FSDP has no CPU path)")
+    api = _fsdp_imports()
+    wrap_policy = functools.partial(
+        api["auto_wrap"], transformer_layer_cls={Layer}
+    )
+    kwargs = dict(
+        auto_wrap_policy=wrap_policy,
+        sharding_strategy=api["strategies"][args.fsdp_sharding],
+        use_orig_params=True,
+        sync_module_states=True,
+        limit_all_gathers=True,
+        backward_prefetch=api["backward_prefetch"].BACKWARD_PRE,
+    )
+    if use_cuda:
+        kwargs["device_id"] = torch.device(device)
+    if args.fsdp_cpu_offload:
+        kwargs["cpu_offload"] = api["cpu_offload"](offload_params=True)
+    if use_amp:
+        # fp16 compute on sharded params; fp32 gradient reduction for the scaler.
+        kwargs["mixed_precision"] = api["mixed_precision"](
+            param_dtype=torch.float16,
+            reduce_dtype=torch.float32,
+            buffer_dtype=torch.float16,
+        )
+    return api["fsdp"](model, **kwargs)
+
+
+def validate_fsdp_checkpoint_meta(meta, args, model_config, warmup, use_cuda,
+                                  use_amp):
+    """Validate FSDP checkpoint.pt metadata (weights live in fsdp_shards/)."""
+    if not isinstance(meta, dict):
+        raise RuntimeError("checkpoint root must be a dict")
+    if int(meta.get("format_version", -1)) != CHECKPOINT_FORMAT_VERSION:
+        raise RuntimeError(
+            f"unsupported checkpoint format_version={meta.get('format_version')!r}; "
+            f"expected {CHECKPOINT_FORMAT_VERSION}"
+        )
+    if meta.get("format") != FSDP_FORMAT:
+        raise RuntimeError(
+            f"checkpoint format={meta.get('format')!r} is not an FSDP checkpoint "
+            f"({FSDP_FORMAT!r}); use a non-FSDP run to resume a single-file checkpoint"
+        )
+    required = ("mode", "step", "config", "args", "warmup", "use_cuda",
+                "use_amp", "rng", "sampler", "data")
+    missing = [k for k in required if k not in meta]
+    if missing:
+        raise RuntimeError(f"checkpoint is missing required fields: {missing}")
+    if meta.get("mode") != args.mode:
+        raise RuntimeError(
+            f"checkpoint mode mismatch: checkpoint={meta.get('mode')!r}, "
+            f"current={args.mode!r}"
+        )
+    if meta.get("config") != model_config:
+        raise RuntimeError("checkpoint model config mismatch")
+    if bool(meta.get("use_cuda")) != bool(use_cuda):
+        raise RuntimeError(
+            f"checkpoint device kind mismatch: use_cuda={meta.get('use_cuda')}"
+        )
+    if bool(meta.get("use_amp")) != bool(use_amp):
+        raise RuntimeError(f"checkpoint AMP mismatch: {meta.get('use_amp')}")
+    if int(meta.get("warmup", -1)) != int(warmup):
+        raise RuntimeError(f"checkpoint warmup mismatch: {meta.get('warmup')}")
+    saved_args = meta.get("args")
+    if not isinstance(saved_args, dict):
+        raise RuntimeError("checkpoint args must be a dict")
+    mismatches = []
+    for name in RESUME_MUST_MATCH_ARGS:
+        if name not in saved_args:
+            mismatches.append(f"{name}: missing in checkpoint")
+            continue
+        current = getattr(args, name, None)
+        if saved_args.get(name) != current:
+            mismatches.append(
+                f"{name}: checkpoint={saved_args.get(name)!r}, current={current!r}"
+            )
+    if mismatches:
+        raise RuntimeError("checkpoint incompatible with resume args: " + "; ".join(mismatches))
+    changed_allowed = [
+        name for name in RESUME_ALLOWED_CHANGE_ARGS
+        if name in saved_args and saved_args.get(name) != getattr(args, name, None)
+    ]
+    if changed_allowed:
+        print(f"[resume] allowed args changed: {', '.join(changed_allowed)}", flush=True)
+
+
+def save_fsdp_checkpoint(out_dir, model, optimizer, step, config, args, *,
+                         scaler=None, batcher=None, use_cuda=False, use_amp=False,
+                         warmup=0, data_meta=None):
+    """Sharded checkpoint: weights/optimizer via DCP (all ranks) + small meta.
+
+    Nothing is gathered to rank 0: a 9B fp32 state is ~110-150 GB and must
+    never be materialized on one GPU. The layout is out_dir/fsdp_shards/ (DCP
+    files, written to a tmp dir then atomically swapped) plus a small
+    checkpoint.pt with args/config/RNG/sampler/scaler for exact resume.
+    """
+    api = _fsdp_imports()
+    rank = torch.distributed.get_rank()
+    world = torch.distributed.get_world_size()
+    shards_tmp = os.path.join(out_dir, FSDP_SHARD_DIR + ".tmp")
+    shards_final = os.path.join(out_dir, FSDP_SHARD_DIR)
+    if rank == 0:
+        if os.path.exists(shards_tmp):
+            shutil.rmtree(shards_tmp)
+        if os.path.exists(shards_final):
+            prev = shards_final + ".prev"
+            if os.path.exists(prev):
+                shutil.rmtree(prev)
+            os.replace(shards_final, prev)
+    torch.distributed.barrier()
+    os.makedirs(out_dir, exist_ok=True)
+    msd, osd_ = api["get_state_dict"](model, optimizers=optimizer)
+    api["dcp"].save(
+        {"model": msd, "optim": osd_}, checkpoint_id=shards_tmp,
+    )
+    torch.distributed.barrier()
+    if rank == 0:
+        os.replace(shards_tmp, shards_final)
+        meta = {
+            "format_version": CHECKPOINT_FORMAT_VERSION,
+            "format": FSDP_FORMAT,
+            "world_size": world,
+            "mode": args.mode,
+            "model": None,
+            "optimizer": None,
+            "scaler": scaler.state_dict() if scaler is not None else None,
+            "step": int(step),
+            "config": config,
+            "args": vars(args),
+            "warmup": int(warmup),
+            "use_cuda": bool(use_cuda),
+            "use_amp": bool(use_amp),
+            "rng": capture_rng_state(use_cuda),
+            "sampler": batcher.state_dict() if batcher is not None else None,
+            "data": data_meta,
+        }
+        path = os.path.join(out_dir, "checkpoint.pt")
+        directory, tmp = _temp_path_for(path)
+        try:
+            torch.save(meta, tmp)
+            _fsync_file(tmp)
+            if os.path.exists(path):
+                os.replace(path, checkpoint_backup_path(path))
+            os.replace(tmp, path)
+            _fsync_dir(directory)
+        except BaseException:
+            if os.path.exists(tmp):
+                try:
+                    os.unlink(tmp)
+                except OSError:
+                    pass
+            raise
+        print(f"[ckpt] {shards_final} + {path} (step {step}; FSDP sharded)", flush=True)
+    torch.distributed.barrier()
+
+
+def load_fsdp_checkpoint(out_dir, model, optimizer):
+    """Load a sharded FSDP checkpoint into model+optimizer on every rank."""
+    api = _fsdp_imports()
+    shards = os.path.join(out_dir, FSDP_SHARD_DIR)
+    if not os.path.isdir(shards):
+        raise RuntimeError(
+            f"FSDP resume requires {shards} (DCP shard files); got no such directory"
+        )
+    msd, osd_ = api["get_state_dict"](model, optimizers=optimizer)
+    state = {"model": msd, "optim": osd_}
+    api["dcp"].load(state, checkpoint_id=shards)
+    api["set_state_dict"](
+        model, optimizer,
+        model_state_dict=state["model"],
+        optim_state_dict=state["optim"],
+    )
+
+
+def export_fsdp_full_state_dict(model):
+    """All-rank gather of the full model state dict; rank 0 returns it, others None."""
+    api = _fsdp_imports()
+    rank = torch.distributed.get_rank()
+    options = api["state_dict_options"](
+        full_state_dict=True, cpu_offload=True, broadcast_from_rank0=False,
+    )
+    sd = api["get_model_state_dict"](model, options=options)
+    return sd if rank == 0 else None
+
+
+
 def evaluate_validation(model, args, device, step=None, v3_split=None):
     """Deterministic token-weighted validation loss; returns None if no val data."""
     if args.mode == "pretrain":
@@ -776,9 +1131,11 @@ def evaluate_validation(model, args, device, step=None, v3_split=None):
     total_nll = 0.0
     total_tokens = 0
     windows = 0
-    eval_model = unwrap(model)
-    was_training = eval_model.training
-    eval_model.eval()
+    # Toggle train/eval on the underlying module; run the forward through the
+    # outer wrapper (DDP/FSDP) so wrapper hooks see every forward.
+    inner = unwrap(model)
+    was_training = inner.training
+    inner.eval()
     try:
         with torch.no_grad():
             while True:
@@ -788,19 +1145,16 @@ def evaluate_validation(model, args, device, step=None, v3_split=None):
                 xb, yb = batch
                 xb = xb.to(device)
                 yb = yb.to(device)
-                logits = eval_model(xb)
-                loss_sum = F.cross_entropy(
-                    logits.reshape(-1, logits.size(-1)),
-                    yb.reshape(-1),
-                    ignore_index=-100,
-                    reduction="sum",
+                loss_sum = model(
+                    xb, yb, args.lm_chunk_size, ignore_index=-100,
+                    use_amp=False, reduction="sum",
                 )
                 total_nll += float(loss_sum.item())
                 total_tokens += int((yb.reshape(-1) != -100).sum().item())
                 windows += 1
     finally:
         if was_training:
-            eval_model.train()
+            inner.train()
     if total_tokens == 0:
         raise RuntimeError("validation produced zero target tokens")
     avg = total_nll / total_tokens
@@ -946,6 +1300,31 @@ def parse_args():
     ap.add_argument("--allow-legacy-resume", action="store_true",
                     help="explicitly accept legacy checkpoint without RNG/scaler/sampler")
     ap.add_argument("--grad-checkpoint", action="store_true")
+    ap.add_argument(
+        "--lm-chunk-size", type=int, default=DEFAULT_LM_CHUNK_SIZE,
+        help="flatten(B*T) token chunk size for tied LM head + cross-entropy "
+             "(0 = legacy full-logits path; smaller = less peak memory)",
+    )
+    ap.add_argument(
+        "--native-gqa", action="store_true",
+        help="use SDPA native GQA (torch>=2.5) to avoid materialising expanded K/V",
+    )
+    ap.add_argument(
+        "--fsdp", action="store_true",
+        help="Fully Sharded Data Parallel (ZeRO-3): shard params+grads+optimizer "
+             "state across ranks; required for 1.5B/9B configs (DDP replicates "
+             "~16 B/param/rank)",
+    )
+    ap.add_argument(
+        "--fsdp-sharding", choices=sorted(FSDP_SHARDING_STRATEGIES), default="full",
+        help="full=ZeRO-3 (everything sharded), grad_op=ZeRO-2, hybrid=shard per "
+             "node / replicate across nodes",
+    )
+    ap.add_argument(
+        "--fsdp-cpu-offload", action="store_true",
+        help="offload FSDP param/optimizer shards to CPU RAM between uses "
+             "(CPU RAM offload, not NVMe per-step offload)",
+    )
     ap.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"])
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--log-every", type=int, default=1)
@@ -1008,7 +1387,9 @@ def main():
         print(f"=== TechCore train: mode={args.mode} config={args.config} ===", flush=True)
         print(
             f"device={device} amp={use_amp} ddp={distributed} world_size={world_size} "
-            f"grad_checkpoint={args.grad_checkpoint}",
+            f"grad_checkpoint={args.grad_checkpoint} lm_chunk_size={args.lm_chunk_size} "
+            f"native_gqa={args.native_gqa and _SDPA_SUPPORTS_GQA} "
+            f"fsdp={args.fsdp}/{args.fsdp_sharding}",
             flush=True,
         )
         print(
@@ -1018,10 +1399,29 @@ def main():
             flush=True,
         )
 
-    model = TechCoreLM(cfg, grad_checkpoint=args.grad_checkpoint).to(device)
+    model = TechCoreLM(
+        cfg, grad_checkpoint=args.grad_checkpoint, native_gqa=args.native_gqa
+    ).to(device)
     if rank == 0:
         n_params = sum(p.numel() for p in model.parameters())
         print(f"parameters: {n_params:,} ({n_params / 1e6:.2f} M)", flush=True)
+
+    fsdp_mode = bool(distributed and args.fsdp and use_cuda)
+    if args.fsdp and not fsdp_mode:
+        if rank == 0:
+            print(
+                "[warn] --fsdp requires CUDA GPUs and a multi-rank launch "
+                "(torch FSDP has no CPU path); continuing with DDP/single-process",
+                flush=True,
+            )
+    if fsdp_mode:
+        if rank == 0:
+            print(
+                f"fsdp: sharding={args.fsdp_sharding} cpu_offload={args.fsdp_cpu_offload} "
+                "(params+grads+optimizer state sharded across ranks)",
+                flush=True,
+            )
+        model = build_fsdp_model(model, args, device, use_cuda, use_amp)
 
     if args.init_from:
         load_init_weights(model, args.init_from)
@@ -1035,14 +1435,35 @@ def main():
             decay.append(p)
         else:
             no_decay.append(p)
-    optimizer = torch.optim.AdamW(
-        [
-            {"params": decay, "weight_decay": args.weight_decay},
-            {"params": no_decay, "weight_decay": 0.0},
-        ],
-        lr=args.lr,
-        betas=(0.9, 0.95),
-    )
+    adamw_kwargs = dict(lr=args.lr, betas=(0.9, 0.95))
+    fused_adamw = False
+    optimizer = None
+    # fused AdamW operates on contiguous tensors; keep it off FSDP's sharded
+    # param views (foreach is the FSDP-recommended implementation).
+    if use_cuda and not fsdp_mode:
+        try:
+            optimizer = torch.optim.AdamW(
+                [
+                    {"params": decay, "weight_decay": args.weight_decay},
+                    {"params": no_decay, "weight_decay": 0.0},
+                ],
+                fused=True,
+                **adamw_kwargs,
+            )
+            fused_adamw = True
+        except (TypeError, RuntimeError):
+            # Older torch / unsupported CUDA device: fall back to foreach AdamW.
+            optimizer = None
+    if optimizer is None:
+        optimizer = torch.optim.AdamW(
+            [
+                {"params": decay, "weight_decay": args.weight_decay},
+                {"params": no_decay, "weight_decay": 0.0},
+            ],
+            **adamw_kwargs,
+        )
+    if rank == 0:
+        print(f"optimizer: AdamW fused={fused_adamw}", flush=True)
 
     scaler = make_scaler(use_amp)
     warmup = args.warmup if args.warmup > 0 else max(1, min(100, int(0.03 * args.max_steps)))
@@ -1116,29 +1537,59 @@ def main():
 
     start_step = 0
     if args.resume:
-        ckpt, ckpt_path = load_checkpoint_with_fallback(args.resume)
-        ckpt_kind = validate_checkpoint(
-            ckpt, args, model_config, warmup, use_cuda, use_amp,
-            allow_legacy=args.allow_legacy_resume,
-        )
-        validate_checkpoint_data(ckpt, data_meta, legacy=(ckpt_kind == "legacy"))
-        unwrap(model).load_state_dict(ckpt["model"])
-        if "optimizer" in ckpt and ckpt["optimizer"] is not None:
-            optimizer.load_state_dict(ckpt["optimizer"])
-        if ckpt_kind == "v2":
-            if ckpt.get("scaler") is not None:
-                scaler.load_state_dict(ckpt["scaler"])
-            batcher.load_state_dict(ckpt["sampler"])
-            restore_rng_state(ckpt["rng"], use_cuda)
-        start_step = int(ckpt.get("step", 0))
-        del ckpt
+        if fsdp_mode:
+            resume_dir = (
+                args.resume if os.path.isdir(args.resume)
+                else os.path.dirname(os.path.abspath(args.resume))
+            )
+            meta = load_checkpoint_file(
+                os.path.join(resume_dir, "checkpoint.pt"), map_location="cpu"
+            )
+            validate_fsdp_checkpoint_meta(
+                meta, args, model_config, warmup, use_cuda, use_amp
+            )
+            load_fsdp_checkpoint(resume_dir, model, optimizer)
+            validate_checkpoint_data(meta, data_meta)
+            if meta.get("scaler") is not None:
+                scaler.load_state_dict(meta["scaler"])
+            if meta.get("sampler") is not None:
+                batcher.load_state_dict(meta["sampler"])
+            restore_rng_state(meta["rng"], use_cuda)
+            start_step = int(meta.get("step", 0))
+            del meta
+            if rank == 0:
+                print(f"resumed from {resume_dir} (fsdp) at step {start_step}", flush=True)
+        else:
+            ckpt, ckpt_path = load_checkpoint_with_fallback(args.resume)
+            ckpt_kind = validate_checkpoint(
+                ckpt, args, model_config, warmup, use_cuda, use_amp,
+                allow_legacy=args.allow_legacy_resume,
+            )
+            validate_checkpoint_data(ckpt, data_meta, legacy=(ckpt_kind == "legacy"))
+            unwrap(model).load_state_dict(ckpt["model"])
+            if "optimizer" in ckpt and ckpt["optimizer"] is not None:
+                optimizer.load_state_dict(ckpt["optimizer"])
+            if ckpt_kind == "v2":
+                if ckpt.get("scaler") is not None:
+                    scaler.load_state_dict(ckpt["scaler"])
+                batcher.load_state_dict(ckpt["sampler"])
+                restore_rng_state(ckpt["rng"], use_cuda)
+            start_step = int(ckpt.get("step", 0))
+            del ckpt
         if rank == 0:
             print(f"resumed from {ckpt_path} ({ckpt_kind}) at step {start_step}", flush=True)
 
-    if distributed:
-        model = torch.nn.parallel.DistributedDataParallel(
-            model, device_ids=[local_rank] if use_cuda else None
+    ddp_model = None
+    if distributed and not fsdp_mode:
+        # gradient_as_bucket_view=True avoids duplicating DDP grad buffers.
+        ddp_model = torch.nn.parallel.DistributedDataParallel(
+            model,
+            device_ids=[local_rank] if use_cuda else None,
+            gradient_as_bucket_view=True,
         )
+    # Forward/`no_sync()` must go through the wrapper (DDP/FSDP) so wrapper
+    # hooks fire; with no distributed parallelism the bare module is used.
+    parallel_model = model if fsdp_mode else ddp_model
 
     os.makedirs(args.out, exist_ok=True)
     if rank == 0:
@@ -1161,10 +1612,12 @@ def main():
             v3_val_available = int(v3_split["stats"]["pretrain"]["val"]["tokens"]) > args.seq_len + 1
         else:
             v3_val_available = int(v3_split["stats"]["sft_windows"]["val"]) > 0
-        do_validate = bool(rank == 0 and args.eval_every > 0 and v3_val_available)
+        do_validate = bool(
+            (rank == 0 or fsdp_mode) and args.eval_every > 0 and v3_val_available
+        )
     else:
         do_validate = bool(
-            rank == 0 and args.eval_every > 0 and (
+            (rank == 0 or fsdp_mode) and args.eval_every > 0 and (
                 args.val_train_bin if args.mode == "pretrain"
                 else (args.val_sft_tokens_bin and args.val_sft_mask_bin)
             )
@@ -1172,21 +1625,27 @@ def main():
     while step < args.max_steps:
         optimizer.zero_grad(set_to_none=True)
         loss_sum = 0.0
-        for _ in range(args.grad_accum):
+        for micro in range(args.grad_accum):
             xb, yb = batcher.next_batch()
             xb = xb.to(device, non_blocking=use_cuda)
             yb = yb.to(device, non_blocking=use_cuda)
-            with autocast_ctx(use_amp):
-                logits = model(xb)
-                loss = F.cross_entropy(
-                    logits.reshape(-1, logits.size(-1)),
-                    yb.reshape(-1),
-                    ignore_index=-100,
+            # One all-reduce per optimizer step instead of per microbatch
+            # (DDP no_sync / FSDP no_sync defer reduction to the last microbatch).
+            sync_ctx = (
+                parallel_model.no_sync()
+                if parallel_model is not None and micro < args.grad_accum - 1
+                else contextlib.nullcontext()
+            )
+            with sync_ctx:
+                run_model = parallel_model if parallel_model is not None else model
+                loss = run_model(
+                    xb, yb, args.lm_chunk_size,
+                    ignore_index=-100, use_amp=use_amp, reduction="mean",
                 )
-            if not torch.isfinite(loss):
-                raise RuntimeError(f"non-finite loss at step {step + 1}: {loss.item()}")
-            scaler.scale(loss / args.grad_accum).backward()
-            loss_sum += loss.item() / args.grad_accum
+                if not torch.isfinite(loss):
+                    raise RuntimeError(f"non-finite loss at step {step + 1}: {loss.item()}")
+                scaler.scale(loss / args.grad_accum).backward()
+                loss_sum += loss.item() / args.grad_accum
 
         lr = lr_for_step(step, args.max_steps, args.lr, warmup, args.min_lr_ratio)
         for g in optimizer.param_groups:
@@ -1205,8 +1664,10 @@ def main():
                 flush=True,
             )
         if do_validate and (step % args.eval_every == 0 or step == args.max_steps):
+            # Under FSDP every rank must run the forward (param all-gathers are
+            # collective); results are deterministic, rank 0 records them.
             val_rec = evaluate_validation(model, args, device, step=step, v3_split=v3_split)
-            if val_rec is not None:
+            if val_rec is not None and rank == 0:
                 append_val_metrics(args.out, val_rec)
                 print(
                     f"[val] step {step}: loss {val_rec['val_loss']:.4f} "
@@ -1214,28 +1675,52 @@ def main():
                     f"tokens {val_rec['target_tokens']}",
                     flush=True,
                 )
-        if args.save_every > 0 and step % args.save_every == 0 and step < args.max_steps and rank == 0:
+        if args.save_every > 0 and step % args.save_every == 0 and step < args.max_steps:
+            if fsdp_mode:
+                save_fsdp_checkpoint(
+                    args.out, model, optimizer, step, model_config, args,
+                    scaler=scaler, batcher=batcher, use_cuda=use_cuda,
+                    use_amp=use_amp, warmup=warmup, data_meta=data_meta,
+                )
+            elif rank == 0:
+                save_checkpoint(
+                    os.path.join(args.out, "checkpoint.pt"), model, optimizer, step,
+                    model_config, args, scaler=scaler, batcher=batcher,
+                    use_cuda=use_cuda, use_amp=use_amp, warmup=warmup,
+                    data_meta=data_meta,
+                )
+
+    if fsdp_mode:
+        save_fsdp_checkpoint(
+            args.out, model, optimizer, step, model_config, args,
+            scaler=scaler, batcher=batcher, use_cuda=use_cuda,
+            use_amp=use_amp, warmup=warmup, data_meta=data_meta,
+        )
+        # Collective full-state-dict gather; only rank 0 gets the tensors.
+        fsd = export_fsdp_full_state_dict(model)
+        if rank == 0:
+            save_artifacts_from_state_dict(fsd, model_config, args.out, step)
+            print(
+                f"done: steps {start_step}->{step}, last loss {last_loss:.4f}, "
+                f"total {time.time() - t_start:.1f}s",
+                flush=True,
+            )
+        torch.distributed.barrier()
+    else:
+        if rank == 0:
+            ckpt_path = os.path.join(args.out, "checkpoint.pt")
             save_checkpoint(
-                os.path.join(args.out, "checkpoint.pt"), model, optimizer, step,
+                ckpt_path, model, optimizer, step,
                 model_config, args, scaler=scaler, batcher=batcher,
                 use_cuda=use_cuda, use_amp=use_amp, warmup=warmup,
                 data_meta=data_meta,
             )
-
-    if rank == 0:
-        ckpt_path = os.path.join(args.out, "checkpoint.pt")
-        save_checkpoint(
-            ckpt_path, model, optimizer, step,
-            model_config, args, scaler=scaler, batcher=batcher,
-            use_cuda=use_cuda, use_amp=use_amp, warmup=warmup,
-            data_meta=data_meta,
-        )
-        export_artifacts_from_checkpoint(ckpt_path, args.out)
-        print(
-            f"done: steps {start_step}->{step}, last loss {last_loss:.4f}, "
-            f"total {time.time() - t_start:.1f}s",
-            flush=True,
-        )
+            export_artifacts_from_checkpoint(ckpt_path, args.out)
+            print(
+                f"done: steps {start_step}->{step}, last loss {last_loss:.4f}, "
+                f"total {time.time() - t_start:.1f}s",
+                flush=True,
+            )
     if distributed:
         torch.distributed.barrier()
         torch.distributed.destroy_process_group()
