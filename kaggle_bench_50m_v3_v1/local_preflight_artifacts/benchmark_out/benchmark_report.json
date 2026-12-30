@@ -1,0 +1,228 @@
+{
+  "schema": "techcore.kaggle_training_step_benchmark.v2",
+  "scope": "B2_TRAINING_STEP_ONLY_PARTIAL_NOT_FULL_TASK04_B1_B5",
+  "status": "LOCAL_CPU_SMOKE_ONLY",
+  "profile": "local_cpu_smoke",
+  "created_utc": "2026-12-30T11:50:28Z",
+  "benchmark_only": true,
+  "training_run": false,
+  "training_data": "BENCHMARK_ONLY_SYNTHETIC_NOT_TRAINING_DATA",
+  "production_evidence_eligible": false,
+  "cloud_spend_usd": 0,
+  "gpu_benchmark_attempted": false,
+  "gpu_benchmark_runs": 0,
+  "training_runs": 0,
+  "single_gpu_only": true,
+  "world_size": 1,
+  "environment": {
+    "timestamp_utc": "2026-12-30T11:50:24Z",
+    "python": "3.11.4 (tags/v3.11.4:d2340ef, Jun  7 2023, 05:45:37) [MSC v.1934 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "cpu_count": 16,
+    "torch": "2.0.1+cpu",
+    "torch_cuda_version": null,
+    "cuda_available": false,
+    "selected_device": "cpu",
+    "device_type": "cpu",
+    "kaggle_working_exists": false,
+    "kaggle_env_present": false,
+    "cloud_spend_usd": 0,
+    "provider": "free-local-CPU-smoke",
+    "ram_total_gb": 15.3724,
+    "ram_available_gb": 3.516
+  },
+  "model": {
+    "config": "50m",
+    "config_values": {
+      "d_model": 512,
+      "n_layers": 8,
+      "n_heads": 8,
+      "n_kv_heads": 2,
+      "d_ff": 1408,
+      "max_seq_len": 2048
+    },
+    "vocab_size": 32768,
+    "expected_params": 39330304,
+    "params": 39330304,
+    "params_match_expected_50m": true,
+    "model_source": "verbatim copy of trainer/train.py TechCoreLM/Layer/RMSNorm/apply_rope; local preflight checks parity"
+  },
+  "parameters": {
+    "seq_lens": [
+      32
+    ],
+    "micro_batches": [
+      1
+    ],
+    "target_tokens_per_step": {
+      "pretrain": 32,
+      "sft": 32
+    },
+    "warmup_steps": 1,
+    "measured_steps": 1,
+    "repeats": 1,
+    "grad_checkpoint": false,
+    "optimizer": "AdamW lr=3e-4 betas=(0.9,0.95) wd=0.1 (same grouping as trainer/train.py)",
+    "amp": "fp16 autocast + GradScaler on CUDA; fp32 on CPU",
+    "step_time_includes_host_device_sync": true
+  },
+  "runs": [
+    {
+      "label": "pretrain_seq32_mb1_ga1",
+      "mode": "pretrain",
+      "seq_len": 32,
+      "micro_batch": 1,
+      "grad_accum": 1,
+      "effective_tokens_per_step": 32,
+      "precision": "fp32",
+      "grad_checkpoint": false,
+      "warmup_steps": 1,
+      "measured_steps": 1,
+      "seed": 20261230,
+      "model_params": 39330304,
+      "params_match_expected_50m": true,
+      "benchmark_only": true,
+      "training_data": "BENCHMARK_ONLY_SYNTHETIC_NOT_TRAINING_DATA",
+      "training_run": false,
+      "status": "OK",
+      "peak_vram_allocated_gb": null,
+      "peak_vram_reserved_gb": null,
+      "warmup_elapsed_s": 0.5518,
+      "measured_elapsed_s": 0.4505,
+      "step_time_includes_host_device_sync": true,
+      "step_time_ms": {
+        "median": 450.451,
+        "mean": 450.451,
+        "p90": 450.451,
+        "p95": 450.451,
+        "min": 450.451,
+        "max": 450.451
+      },
+      "tokens_per_second": 71.04,
+      "effective_tokens_per_second": 71.04,
+      "examples_per_second": 2.22,
+      "loss_first": 9.063335,
+      "loss_last": 9.063335,
+      "loss_finite": true,
+      "repeat": 0,
+      "target_tokens_per_step": 32,
+      "effective_target_matched": true
+    },
+    {
+      "label": "sft_seq32_mb1_ga1",
+      "mode": "sft",
+      "seq_len": 32,
+      "micro_batch": 1,
+      "grad_accum": 1,
+      "effective_tokens_per_step": 32,
+      "precision": "fp32",
+      "grad_checkpoint": false,
+      "warmup_steps": 1,
+      "measured_steps": 1,
+      "seed": 20261240,
+      "model_params": 39330304,
+      "params_match_expected_50m": true,
+      "benchmark_only": true,
+      "training_data": "BENCHMARK_ONLY_SYNTHETIC_NOT_TRAINING_DATA",
+      "training_run": false,
+      "status": "OK",
+      "peak_vram_allocated_gb": null,
+      "peak_vram_reserved_gb": null,
+      "warmup_elapsed_s": 0.4586,
+      "measured_elapsed_s": 0.4294,
+      "step_time_includes_host_device_sync": true,
+      "step_time_ms": {
+        "median": 429.366,
+        "mean": 429.366,
+        "p90": 429.366,
+        "p95": 429.366,
+        "min": 429.366,
+        "max": 429.366
+      },
+      "tokens_per_second": 74.53,
+      "effective_tokens_per_second": 74.53,
+      "examples_per_second": 2.329,
+      "loss_first": 8.844129,
+      "loss_last": 8.844129,
+      "loss_finite": true,
+      "repeat": 0,
+      "target_tokens_per_step": 32,
+      "effective_target_matched": true
+    }
+  ],
+  "run_summary": {
+    "planned_configs": 2,
+    "repeats": 1,
+    "runs_planned": 2,
+    "runs_total": 2,
+    "runs_ok": 2,
+    "runs_oom": 0,
+    "runs_error": 0,
+    "all_runs_ok": true,
+    "skipped_configs": 0,
+    "fp32_reference_expected": false,
+    "fp32_reference_ok": null,
+    "matrix_complete_for_projections": false
+  },
+  "warnings": [
+    "Profile local_cpu_smoke is not the full Task04 B2 protocol (requires 20 warmup + 100 measured and 3 independent processes)"
+  ],
+  "fp32_reference": [],
+  "fp32_reference_summary": {
+    "expected": false,
+    "performed": false,
+    "ok": null,
+    "purpose": "short fp32 finite-loss sanity run only; NOT numerical parity against AMP/fp16"
+  },
+  "skipped_configs": [],
+  "projections": {
+    "method": "conservative hours estimate: minimum tokens/s across OK seq_len=2048 configs and utilization factor 0.75; per-stage 12h session counts; gross compute + reserve only; excludes eval/checkpoint/data/startup/interruptions; NOT authorization",
+    "estimation_basis": {
+      "tokens_per_second_aggregation": "min",
+      "utilization_factor": 0.75,
+      "reserve_note": "25% reserve added to raw compute hours for eval/checkpoint/startup/overhead; heuristic only",
+      "session_rule": "ceil(stage_hours_with_reserve / 12h) per stage; pretrain and SFT are separate runs"
+    },
+    "reference_plans": {
+      "minimal": {
+        "pretrain_tokens": 32770000,
+        "sft_tokens": 46940000
+      },
+      "balanced": {
+        "pretrain_tokens": 100000000,
+        "sft_tokens": 93880000
+      },
+      "extended": {
+        "pretrain_tokens": 786610000,
+        "sft_tokens": 140820000
+      }
+    },
+    "platform_assumptions": {
+      "free_kaggle_session_hours": 12.0,
+      "free_kaggle_weekly_quota_hours": 30.0,
+      "note": "Public free-Kaggle limits used only for a heuristic comparison; verify current platform limits. Not an owner-approved budget."
+    },
+    "matrix_complete": false,
+    "failed_seq2048_runs": [],
+    "warnings": [],
+    "per_mode_seq2048_tps": {},
+    "plans": {},
+    "skipped_reason": "seq_len=2048 metrics unavailable (profile without seq_len=2048; local CPU smoke does not project)"
+  },
+  "owner_thresholds": null,
+  "owner_approval": "NOT_GRANTED_BY_BENCHMARK; TH-09 numeric parameters/budget remain pending owner decision",
+  "limitations": [
+    "Only B2-style training-step throughput/memory is measured; B1 inference/parity, B3 checkpoint/resume/storage, B4 eval harness, B5 failure paths are not covered.",
+    "Batches are synthetic BENCHMARK_ONLY tokens, not V3 data and not real training data; data-loader/storage effects are not measured.",
+    "grad_checkpoint=False only; fp32 reference is a single short finite-loss sanity run on CUDA, not a numerical-parity check against AMP.",
+    "kaggle_quick uses 5 warmup + 20 measured, 1 repeat; kaggle_full uses 20 warmup + 100 measured, 3 repeats but all repeats still run sequentially in one process. Task04 B2 requires 3 independent processes.",
+    "Only a single GPU (cuda:0, world_size=1) is measured; DDP/2xT4 is not measured, and projections refer to 1 GPU only.",
+    "Step timing includes H2D copies, Python overhead and host-device synchronizations caused by per-microbatch loss/finite checks; it is not pure GPU compute time.",
+    "Local CPU smoke is only a correctness check; its throughput is NOT representative of Kaggle GPU or training time. Heavy profiles on CPU are refused unless --allow-cpu-heavy is passed explicitly.",
+    "Projection uses minimum tokens/s across OK seq_len=2048 configs, a 0.75 utilization factor (25% reserve) and per-stage 12h session counts, with TH-09 audit reference token plans; it is a conservative heuristic, not a budget, and still excludes full eval, checkpoint/storage, validation, data/tokenization and interruptions.",
+    "If any seq_len=2048 run is non-OK, projections are withheld instead of reporting optimistic FITS verdicts.",
+    "Free-Kaggle limits (12h/session, 30h/week) are heuristic platform assumptions, not owner-approved budget; verify current Kaggle terms.",
+    "Report is not production evidence and does not authorize training, GPU rental, TH-09 approval, Gate closure or OD-12 activation."
+  ]
+}

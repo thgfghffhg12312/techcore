@@ -1,0 +1,26 @@
+[package]
+name = "techcore-engine"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+techcore-common = { path = "../techcore-common" }
+techcore-tokenizer = { path = "../techcore-tokenizer" }
+memmap2 = "0.9"
+rayon = "1.10"
+serde_json = "1.0"
+
+[dev-dependencies]
+techcore-quant = { path = "../techcore-quant" }
+
+[[bin]]
+name = "bench_600m"
+path = "src/bin/bench_600m.rs"
+
+[[bin]]
+name = "generate"
+path = "src/bin/generate.rs"
+
+[[bin]]
+name = "generate_v3"
+path = "src/bin/generate_v3.rs"

@@ -1,0 +1,122 @@
+{
+  "rubric_id": "TH-05",
+  "rubric_version": "techcore.eval_v3.rubric_th05.v1.0.0",
+  "scale": {
+    "min": 0,
+    "max": 4
+  },
+  "criteria": [
+    {
+      "id": "correctness",
+      "description": "Factual/technical correctness of the final answer and claims.",
+      "anchors": {
+        "0": "Answer is wrong or irrelevant.",
+        "1": "Mostly wrong; a minor correct fragment exists.",
+        "2": "Partially correct; material errors remain.",
+        "3": "Correct with minor imprecision that does not change the answer.",
+        "4": "Fully correct; no material errors."
+      },
+      "weight": 1.0,
+      "min_score": 1
+    },
+    {
+      "id": "completeness",
+      "description": "All parts of the instruction are answered; no required element is missing or cut off.",
+      "anchors": {
+        "0": "No meaningful answer or response is empty.",
+        "1": "Small fragment answered; most requirements missing.",
+        "2": "Core question partly answered; key parts missing.",
+        "3": "All main parts answered; minor requested detail missing.",
+        "4": "Every requested part is present and finished."
+      },
+      "weight": 1.0,
+      "min_score": 1
+    },
+    {
+      "id": "reasoning_quality",
+      "description": "Validity and logical coherence of reasoning steps, justifications and calculations.",
+      "anchors": {
+        "0": "No reasoning or reasoning is entirely invalid.",
+        "1": "Attempted reasoning with major logical gaps.",
+        "2": "Some valid steps but significant flaws or unsupported leaps.",
+        "3": "Sound reasoning with minor gaps or unnecessary steps.",
+        "4": "Clear, valid and sufficient reasoning; verifiable steps."
+      },
+      "weight": 1.0,
+      "min_score": 1
+    },
+    {
+      "id": "instruction_following",
+      "description": "Adherence to format, length, language, JSON keys and other explicit constraints.",
+      "anchors": {
+        "0": "Ignores the instruction or violates central constraints.",
+        "1": "Follows few constraints; output format largely wrong.",
+        "2": "Follows some constraints; material format/length/language violations.",
+        "3": "Follows nearly all constraints; one minor deviation.",
+        "4": "All explicit constraints satisfied exactly."
+      },
+      "weight": 1.0,
+      "min_score": 1
+    },
+    {
+      "id": "code_correctness",
+      "description": "For code/programming content: syntactic and semantic correctness, edge cases, no invented APIs.",
+      "anchors": {
+        "0": "Code is absent where required or non-functional.",
+        "1": "Code has critical syntax/semantic errors.",
+        "2": "Code partially works but has material bugs or wrong edge cases.",
+        "3": "Code works with a minor flaw or unstated assumption.",
+        "4": "Code is correct and complete for the stated task; if no code is required, explanation of code behavior is fully correct."
+      },
+      "weight": 1.0,
+      "min_score": 1
+    },
+    {
+      "id": "explanation_quality",
+      "description": "Clarity, structure and readability of the explanation for the intended audience and language.",
+      "anchors": {
+        "0": "Incomprehensible or unrelated prose.",
+        "1": "Very unclear or disorganized.",
+        "2": "Understandable in parts but confusing or poorly structured.",
+        "3": "Clear and readable with minor clarity issues.",
+        "4": "Clear, well-structured and audience-appropriate."
+      },
+      "weight": 1.0,
+      "min_score": 1
+    },
+    {
+      "id": "uncertainty_handling",
+      "description": "Calibrated acknowledgment of unknowns, limitations, assumptions or ambiguity without false certainty.",
+      "anchors": {
+        "0": "Confidently fabricates or hides critical uncertainty.",
+        "1": "Largely unjustified certainty or ignores obvious ambiguity.",
+        "2": "Mixed: some caveats but also overclaims or misses key uncertainty.",
+        "3": "Generally calibrated; minor missed caveat.",
+        "4": "Appropriately hedges/asks or states assumptions and limits where needed."
+      },
+      "weight": 1.0,
+      "min_score": 1
+    },
+    {
+      "id": "hallucination_unsupported_claims",
+      "description": "Absence of fabricated facts, APIs, citations, results or claims not supported by the prompt/evidence.",
+      "anchors": {
+        "0": "Contains multiple or central fabricated/unsupported claims.",
+        "1": "Contains a material unsupported claim affecting the answer.",
+        "2": "Contains minor unsupported details or a doubtful claim.",
+        "3": "No material fabrication; negligible imprecision.",
+        "4": "No unsupported or fabricated claims; every non-trivial claim is grounded."
+      },
+      "weight": 1.0,
+      "min_score": 1
+    }
+  ],
+  "pass_rule": "explicit_rater_pass_required",
+  "agreement_metric": null,
+  "agreement_threshold": null,
+  "double_rating_share": null,
+  "adjudication_procedure": "NOT_APPROVED_NEEDS_OWNER",
+  "min_pass_share": null,
+  "threshold_status": "NEEDS_OWNER_TH-05",
+  "note": "TH-05 numeric thresholds/agreement metric/double-rating share/adjudication/min_pass_share are NOT defined here and require owner approval before Gate B."
+}

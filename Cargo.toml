@@ -1,0 +1,8 @@
+[workspace]
+members = [
+    "crates/techcore-common",
+    "crates/techcore-quant",
+    "crates/techcore-engine",
+    "crates/techcore-tokenizer",
+]
+resolver = "2"

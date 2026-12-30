@@ -1,0 +1,834 @@
+{
+  "schema": "techcore.eval_v3.task04_cpu_parity_reproducibility.v1",
+  "generated_at_utc": "2026-12-30T08:53:03Z",
+  "status": "CPU_MICRO_SMOKE_VERIFIED_PARTIAL_NEEDS_OWNER_TH-06",
+  "all_checks_ok": true,
+  "checks": [
+    {
+      "name": "tokenizer_contract",
+      "ok": true,
+      "detail": {
+        "path": "D:\\coding\\LLM\\techcore\\data\\tokenizer.json",
+        "sha256": "e1e28034aca417244dd48b0d00674a2fae4f033ec16d40be127ce44eaf3bdbf2",
+        "bytes": 1079115,
+        "vocab_size": 32768,
+        "ids": {
+          "eos_id": 0,
+          "user_id": 6,
+          "assistant_id": 7
+        },
+        "special_token_ids": {
+          "<|eos|>": 0,
+          "<|fim_prefix|>": 1,
+          "<|fim_suffix|>": 2,
+          "<|fim_middle|>": 3,
+          "<|think|>": 4,
+          "</|think|>": 5,
+          "<|user|>": 6,
+          "<|assistant|>": 7
+        },
+        "status": "OK"
+      }
+    },
+    {
+      "name": "prompt_ids_suite_deterministic",
+      "ok": true,
+      "detail": {
+        "suite_tasks_verified": 100,
+        "deterministic_rebuild": true,
+        "all_end_with_assistant_marker": true,
+        "all_contain_user_marker": true,
+        "all_ids_in_vocab": true,
+        "tree_sha256_over_task_prompt_ids": "2e8d7f4c577c916ec271e767b3036d1b00cd0bc70008ca9a2d96dd8468e4cea0",
+        "min_prompt_tokens": 31,
+        "max_prompt_tokens": 122,
+        "mean_prompt_tokens": 58.91
+      }
+    },
+    {
+      "name": "micro_scope_explicitly_not_50m_parity",
+      "ok": true,
+      "detail": {
+        "micro_smoke_only": true,
+        "real_50m_v3_contract": false,
+        "contract_errors": [
+          "config is not the canonical 50M V3 contract: config_50m_contract",
+          "config is not the canonical 50M V3 contract: config_params_formula_50m",
+          "safetensors params != 39330304: safetensors_param_count_50m",
+          ".tc4/Python artifact identity mismatch: tc4_config_50m"
+        ],
+        "note": "Micro smoke artifacts are explicitly NOT 50M V3 artifacts and this report is NOT 50M parity."
+      }
+    },
+    {
+      "name": "python_backend_preflight",
+      "ok": true,
+      "detail": {
+        "status": "BACKEND_PREFLIGHT_OK",
+        "params": 4489856,
+        "load_wall_ms": 6162.935
+      }
+    },
+    {
+      "name": "rust_backend_preflight",
+      "ok": true,
+      "detail": {
+        "status": "BACKEND_PREFLIGHT_OK",
+        "params": null,
+        "load_wall_ms": 252.293
+      }
+    },
+    {
+      "name": "greedy_token_and_contract_parity",
+      "ok": true,
+      "detail": {
+        "generated_token_ids": {
+          "python": [
+            266,
+            266,
+            266,
+            266
+          ],
+          "rust": [
+            266,
+            266,
+            266,
+            266
+          ],
+          "equal": true
+        },
+        "stop_reason": {
+          "python": "max_new_tokens",
+          "rust": "max_new_tokens",
+          "equal": true
+        },
+        "ended_with_eos": {
+          "python": false,
+          "rust": false,
+          "equal": true
+        },
+        "completion_tokens": {
+          "python": 4,
+          "rust": 4,
+          "equal": true
+        },
+        "decoding_steps": {
+          "python": 4,
+          "rust": 4,
+          "equal": true
+        },
+        "text": {
+          "python": "    ",
+          "rust": "    ",
+          "equal": true
+        }
+      }
+    },
+    {
+      "name": "python_greedy_deterministic",
+      "ok": true,
+      "detail": [
+        [
+          266,
+          266,
+          266,
+          266
+        ],
+        [
+          266,
+          266,
+          266,
+          266
+        ],
+        [
+          266,
+          266,
+          266,
+          266
+        ]
+      ]
+    },
+    {
+      "name": "rust_greedy_deterministic",
+      "ok": true,
+      "detail": [
+        [
+          266,
+          266,
+          266,
+          266
+        ],
+        [
+          266,
+          266,
+          266,
+          266
+        ],
+        [
+          266,
+          266,
+          266,
+          266
+        ]
+      ]
+    },
+    {
+      "name": "python_sampling_deterministic_per_backend",
+      "ok": true,
+      "detail": [
+        [
+          3696,
+          1707
+        ],
+        [
+          3696,
+          1707
+        ]
+      ]
+    },
+    {
+      "name": "rust_sampling_deterministic_per_backend",
+      "ok": true,
+      "detail": [
+        [
+          26877,
+          30405
+        ],
+        [
+          26877,
+          30405
+        ]
+      ]
+    },
+    {
+      "name": "generation_metadata_required_keys",
+      "ok": true,
+      "detail": {
+        "python": [],
+        "rust": []
+      }
+    },
+    {
+      "name": "metadata_identity_and_hashes",
+      "ok": true,
+      "detail": {
+        "python_checkpoint_sha_matches_safetensors": true,
+        "python_config_sha_matches_file": true,
+        "python_tokenizer_sha_matches": true,
+        "rust_model_sha_matches_tc4": true,
+        "rust_tokenizer_sha_matches": true,
+        "rust_binary_sha_matches": true,
+        "params_match_formula": true,
+        "prompt_tokens_match": true,
+        "completion_tokens_match": true,
+        "finish_reason_match": true,
+        "eos_observed_match": true,
+        "task_id_match": true,
+        "mode_seed_match": true,
+        "error_null": true,
+        "generated_count_match": true
+      }
+    },
+    {
+      "name": "config_semantics_match_python_rust",
+      "ok": true,
+      "detail": {
+        "python": {
+          "vocab_size": 32768,
+          "d_model": 128,
+          "n_layers": 2,
+          "n_heads": 4,
+          "n_kv_heads": 2,
+          "d_ff": 256,
+          "max_seq_len": 1024,
+          "rope_theta": 100000.0,
+          "tie_word_embeddings": true,
+          "eps": 1e-05
+        },
+        "rust": {
+          "d_ff": 256,
+          "d_model": 128,
+          "eps": 9.999999747378752e-06,
+          "max_seq_len": 1024,
+          "n_heads": 4,
+          "n_kv_heads": 2,
+          "n_layers": 2,
+          "rope_theta": 100000.0,
+          "tie_word_embeddings": true,
+          "vocab_size": 32768
+        },
+        "note": "Rust embeds float32-rounded eps; config digest differs (file SHA vs embedded-config canonical SHA) by representation, not semantic value."
+      }
+    }
+  ],
+  "environment": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.4",
+    "cpu_count": 16,
+    "device": "cpu",
+    "gpu_used": false,
+    "gpu_benchmark_runs": 0,
+    "torch": "2.0.1+cpu",
+    "cuda_available": false,
+    "rust_runtime": {
+      "binary": "generate_v3",
+      "engine": "techcore-engine",
+      "generation_contract": "techcore.generation.v1",
+      "schema": "techcore.generate_v3.selfcheck.v1",
+      "supports": {
+        "eos_included_contract": true,
+        "greedy": true,
+        "prompt_ids_input": true,
+        "sampling": true,
+        "sampling_rng": "xorshift64star",
+        "sampling_temperature": 1.0,
+        "sampling_top_p": 1.0
+      },
+      "version": "0.1.0"
+    }
+  },
+  "model_scope": {
+    "params": 4489856,
+    "is_50m_v3_config": false,
+    "real_50m_v3_artifact_contract_ok": false,
+    "is_real_50m_v3": false,
+    "micro_smoke_only": true,
+    "scope_label": "MICRO_SMOKE_ONLY_NOT_50M_PARITY",
+    "production_evidence_eligible": false,
+    "note": "out_smoke micro fixture only: NOT a 50M V3 model, NOT 50M parity, NOT production evidence."
+  },
+  "th06_status": "NEEDS_OWNER_TH-06",
+  "thresholds": null,
+  "parity_claimed": false,
+  "parity_scope": "GREEDY_OUTPUT_AND_METADATA_MICRO_SMOKE_ONLY; TH-06 tolerances not approved; 50M end-to-end absent; micro parity is never 50M parity",
+  "parity_protocol_50m_ref": "eval_v3/reports/PARITY_PROTOCOL_50M_V3.md",
+  "real_50m_artifact_contract": {
+    "schema": "techcore.eval_v3.parity_protocol_50m_v3.v1",
+    "protocol_doc": "eval_v3/reports/PARITY_PROTOCOL_50M_V3.md",
+    "expected_params": 39330304,
+    "observed_params": {
+      "config_formula": 4489856,
+      "safetensors_param_count": 4489856
+    },
+    "expected_tokenizer_sha256": "e1e28034aca417244dd48b0d00674a2fae4f033ec16d40be127ce44eaf3bdbf2",
+    "observed_tokenizer_sha256": "e1e28034aca417244dd48b0d00674a2fae4f033ec16d40be127ce44eaf3bdbf2",
+    "artifact_sha256": {
+      "python_safetensors": "d549b75ca6cd8e7b6ef4da67c32b143c907b3c3a1d23df69b453d91f236dac2b",
+      "tc4": "7707828fa2b3a1b96d276059643fd93e67443cd505555208f603aa6809b89508",
+      "tokenizer": "e1e28034aca417244dd48b0d00674a2fae4f033ec16d40be127ce44eaf3bdbf2",
+      "config": "5182aa92e4df752fe1245411b456d78705a10890151c915365cdb68c516c32d1"
+    },
+    "checks": {
+      "tokenizer_vocab_32768": true,
+      "tokenizer_ids_0_6_7": true,
+      "tokenizer_special_map_complete": true,
+      "tokenizer_canonical_sha256": true,
+      "config_50m_contract": false,
+      "config_params_formula_50m": false,
+      "safetensors_param_count_50m": false,
+      "tc4_present_and_parsed": true,
+      "tc4_config_50m": false,
+      "python_tc4_config_match": true,
+      "tokenizer_sha256_present": true
+    },
+    "errors": [
+      "config is not the canonical 50M V3 contract: config_50m_contract",
+      "config is not the canonical 50M V3 contract: config_params_formula_50m",
+      "safetensors params != 39330304: safetensors_param_count_50m",
+      ".tc4/Python artifact identity mismatch: tc4_config_50m"
+    ],
+    "is_real_50m_v3": false,
+    "owner_thresholds_approved": false,
+    "parity_claimed": false
+  },
+  "artifacts": {
+    "tokenizer": {
+      "path": "D:\\coding\\LLM\\techcore\\data\\tokenizer.json",
+      "sha256": "e1e28034aca417244dd48b0d00674a2fae4f033ec16d40be127ce44eaf3bdbf2",
+      "bytes": 1079115,
+      "vocab_size": 32768,
+      "ids": {
+        "eos_id": 0,
+        "user_id": 6,
+        "assistant_id": 7
+      },
+      "special_token_ids": {
+        "<|eos|>": 0,
+        "<|fim_prefix|>": 1,
+        "<|fim_suffix|>": 2,
+        "<|fim_middle|>": 3,
+        "<|think|>": 4,
+        "</|think|>": 5,
+        "<|user|>": 6,
+        "<|assistant|>": 7
+      },
+      "status": "OK"
+    },
+    "suite": {
+      "path": "D:\\coding\\LLM\\techcore\\eval_v3\\suites\\eos_decoding_v3.jsonl",
+      "sha256": "07b439ff4585d7510d6b13bdc1c00afc109ff6159e982fcf02619e1dcc96ac8a",
+      "bytes": 90966
+    },
+    "python_model": {
+      "model_dir": "D:\\coding\\LLM\\techcore\\out_smoke",
+      "safetensors": {
+        "path": "D:\\coding\\LLM\\techcore\\out_smoke\\model.safetensors",
+        "sha256": "d549b75ca6cd8e7b6ef4da67c32b143c907b3c3a1d23df69b453d91f236dac2b",
+        "bytes": 17961248,
+        "tensor_count": 20,
+        "param_count": 4489856,
+        "tensor_shapes": {
+          "embed_tokens.weight": [
+            32768,
+            128
+          ],
+          "layers.0.ln1.weight": [
+            128
+          ],
+          "layers.0.ln2.weight": [
+            128
+          ],
+          "layers.0.w1.weight": [
+            256,
+            128
+          ],
+          "layers.0.w2.weight": [
+            128,
+            256
+          ],
+          "layers.0.w3.weight": [
+            256,
+            128
+          ],
+          "layers.0.wk.weight": [
+            64,
+            128
+          ],
+          "layers.0.wo.weight": [
+            128,
+            128
+          ],
+          "layers.0.wq.weight": [
+            128,
+            128
+          ],
+          "layers.0.wv.weight": [
+            64,
+            128
+          ],
+          "layers.1.ln1.weight": [
+            128
+          ],
+          "layers.1.ln2.weight": [
+            128
+          ],
+          "layers.1.w1.weight": [
+            256,
+            128
+          ],
+          "layers.1.w2.weight": [
+            128,
+            256
+          ],
+          "layers.1.w3.weight": [
+            256,
+            128
+          ],
+          "layers.1.wk.weight": [
+            64,
+            128
+          ],
+          "layers.1.wo.weight": [
+            128,
+            128
+          ],
+          "layers.1.wq.weight": [
+            128,
+            128
+          ],
+          "layers.1.wv.weight": [
+            64,
+            128
+          ],
+          "ln_final.weight": [
+            128
+          ]
+        },
+        "dtypes": [
+          "F32"
+        ],
+        "header_metadata": {
+          "format": "pt",
+          "step": "5"
+        },
+        "header_sha256": "65144ec7e81575d291b5967d40b31d626403a9150a552e4d1c9b00aafc087723"
+      },
+      "config": {
+        "path": "D:\\coding\\LLM\\techcore\\out_smoke\\config.json",
+        "sha256": "5182aa92e4df752fe1245411b456d78705a10890151c915365cdb68c516c32d1",
+        "bytes": 217,
+        "config": {
+          "vocab_size": 32768,
+          "d_model": 128,
+          "n_layers": 2,
+          "n_heads": 4,
+          "n_kv_heads": 2,
+          "d_ff": 256,
+          "max_seq_len": 1024,
+          "rope_theta": 100000.0,
+          "tie_word_embeddings": true,
+          "eps": 1e-05
+        },
+        "expected_params_formula": 4489856,
+        "semantic_config_sha256_utf8_json": "01fd5dfcdec8df5e398482ed5dd11d9fa88a6b129e66c16ad560f9cd2978fff8",
+        "is_50m_config": false
+      },
+      "checkpoint_pt": {
+        "path": "D:\\coding\\LLM\\techcore\\out_smoke\\checkpoint.pt",
+        "bytes": 53902187,
+        "sha256": "69c7ebb7bd50db7d3173d465bb1e638b927ca453afdfefd67895c2e4147006da",
+        "exists": true
+      }
+    },
+    "rust_model": {
+      "path": "D:\\coding\\LLM\\techcore\\out_smoke\\model.tc4",
+      "bytes": 4906704,
+      "sha256": "7707828fa2b3a1b96d276059643fd93e67443cd505555208f603aa6809b89508",
+      "config": {
+        "vocab_size": 32768,
+        "d_model": 128,
+        "n_layers": 2,
+        "n_heads": 4,
+        "n_kv_heads": 2,
+        "d_ff": 256,
+        "max_seq_len": 1024,
+        "rope_theta": 100000.0,
+        "tie_word_embeddings": true,
+        "eps": 1e-05
+      },
+      "embedded_config_sha256_utf8_json": "01fd5dfcdec8df5e398482ed5dd11d9fa88a6b129e66c16ad560f9cd2978fff8",
+      "parse_status": "OK"
+    },
+    "rust_binary": {
+      "path": "D:\\coding\\LLM\\techcore\\target\\release\\generate_v3.exe",
+      "bytes": 3490304,
+      "sha256": "84469fae7fac9f041ac9609e2ff318defd3882da92895a863dbcabc894c42d3b"
+    }
+  },
+  "prompts": {
+    "suite_tasks_verified": 100,
+    "deterministic_rebuild": true,
+    "all_end_with_assistant_marker": true,
+    "all_contain_user_marker": true,
+    "all_ids_in_vocab": true,
+    "tree_sha256_over_task_prompt_ids": "2e8d7f4c577c916ec271e767b3036d1b00cd0bc70008ca9a2d96dd8468e4cea0",
+    "min_prompt_tokens": 31,
+    "max_prompt_tokens": 122,
+    "mean_prompt_tokens": 58.91,
+    "parity_task_id": "EOS-ALGO-EN-04",
+    "parity_task_prompt_tokens": 52,
+    "parity_task_prompt_ids_sha256": "49bfbe40ef9358804c424ec16a3d6ce8fe912a5f2e62413531a21ef4d6145790",
+    "parity_task_prompt_tail_ids": [
+      7269,
+      13487,
+      0,
+      7
+    ],
+    "generation_marker_pos": 51
+  },
+  "generation_parity": {
+    "mode": "greedy",
+    "max_new_tokens": 4,
+    "seed": 42,
+    "python_token_ids": [
+      266,
+      266,
+      266,
+      266
+    ],
+    "rust_token_ids": [
+      266,
+      266,
+      266,
+      266
+    ],
+    "token_ids_equal": true,
+    "stop_reason": "max_new_tokens",
+    "ended_with_eos": false,
+    "completion_tokens": 4,
+    "fields_compared": {
+      "generated_token_ids": {
+        "python": [
+          266,
+          266,
+          266,
+          266
+        ],
+        "rust": [
+          266,
+          266,
+          266,
+          266
+        ],
+        "equal": true
+      },
+      "stop_reason": {
+        "python": "max_new_tokens",
+        "rust": "max_new_tokens",
+        "equal": true
+      },
+      "ended_with_eos": {
+        "python": false,
+        "rust": false,
+        "equal": true
+      },
+      "completion_tokens": {
+        "python": 4,
+        "rust": 4,
+        "equal": true
+      },
+      "decoding_steps": {
+        "python": 4,
+        "rust": 4,
+        "equal": true
+      },
+      "text": {
+        "python": "    ",
+        "rust": "    ",
+        "equal": true
+      }
+    },
+    "sampling_determinism_per_backend": {
+      "cross_backend_equality_required": false,
+      "reason": "Python torch.multinomial vs Rust xorshift64* RNG differ by design.",
+      "python_token_ids": [
+        [
+          3696,
+          1707
+        ],
+        [
+          3696,
+          1707
+        ]
+      ],
+      "rust_token_ids": [
+        [
+          26877,
+          30405
+        ],
+        [
+          26877,
+          30405
+        ]
+      ]
+    }
+  },
+  "metadata": {
+    "required_keys": [
+      "backend",
+      "schema",
+      "mode",
+      "seed",
+      "model_identity",
+      "params",
+      "prompt_tokens",
+      "generated_token_count",
+      "completion_tokens",
+      "finish_reason",
+      "eos_observed",
+      "duration_ms",
+      "error",
+      "runtime",
+      "task_id"
+    ],
+    "python": {
+      "backend": "python",
+      "schema": "techcore.generation.v1",
+      "mode": "greedy",
+      "seed": 42,
+      "model_identity": {
+        "backend": "python",
+        "model_path": "D:\\coding\\LLM\\techcore\\out_smoke\\model.safetensors",
+        "config_path": "D:\\coding\\LLM\\techcore\\out_smoke\\config.json",
+        "checkpoint_sha256": "d549b75ca6cd8e7b6ef4da67c32b143c907b3c3a1d23df69b453d91f236dac2b",
+        "config_sha256": "5182aa92e4df752fe1245411b456d78705a10890151c915365cdb68c516c32d1",
+        "tokenizer_sha256": "e1e28034aca417244dd48b0d00674a2fae4f033ec16d40be127ce44eaf3bdbf2",
+        "params": 4489856,
+        "model_class": "trainer.train.TechCoreLM",
+        "device": "cpu"
+      },
+      "params": 4489856,
+      "prompt_tokens": 52,
+      "generated_token_count": 4,
+      "completion_tokens": 4,
+      "finish_reason": "max_new_tokens",
+      "eos_observed": false,
+      "duration_ms": 118.567,
+      "error": null,
+      "runtime": {
+        "python": "3.11.4",
+        "torch": "2.0.1+cpu",
+        "cuda_available": false,
+        "device": "cpu",
+        "model_class": "trainer.train.TechCoreLM",
+        "adapter": "eval_v3.backends.PythonGenerationBackend"
+      },
+      "checkpoint_sha256": "d549b75ca6cd8e7b6ef4da67c32b143c907b3c3a1d23df69b453d91f236dac2b",
+      "config_sha256": "5182aa92e4df752fe1245411b456d78705a10890151c915365cdb68c516c32d1",
+      "tokenizer_sha256": "e1e28034aca417244dd48b0d00674a2fae4f033ec16d40be127ce44eaf3bdbf2",
+      "task_id": "EOS-ALGO-EN-04"
+    },
+    "rust": {
+      "backend": "rust",
+      "completion_tokens": 4,
+      "config": {
+        "d_ff": 256,
+        "d_model": 128,
+        "eps": 9.999999747378752e-06,
+        "max_seq_len": 1024,
+        "n_heads": 4,
+        "n_kv_heads": 2,
+        "n_layers": 2,
+        "rope_theta": 100000.0,
+        "tie_word_embeddings": true,
+        "vocab_size": 32768
+      },
+      "duration_ms": 103.299,
+      "engine": "techcore-engine",
+      "eos_observed": false,
+      "error": null,
+      "finish_reason": "max_new_tokens",
+      "generated_token_count": 4,
+      "mode": "greedy",
+      "prompt_tokens": 52,
+      "sampling": null,
+      "schema": "techcore.generation.v1",
+      "seed": 42,
+      "tokenizer_contract": {
+        "assistant_id": 7,
+        "eos_id": 0,
+        "user_id": 6,
+        "vocab_size": 32768
+      },
+      "model_identity": {
+        "backend": "rust",
+        "model_path": "D:\\coding\\LLM\\techcore\\out_smoke\\model.tc4",
+        "model_sha256": "7707828fa2b3a1b96d276059643fd93e67443cd505555208f603aa6809b89508",
+        "tokenizer_path": "D:\\coding\\LLM\\techcore\\data\\tokenizer.json",
+        "tokenizer_sha256": "e1e28034aca417244dd48b0d00674a2fae4f033ec16d40be127ce44eaf3bdbf2",
+        "binary": "D:\\coding\\LLM\\techcore\\target\\release\\generate_v3.exe",
+        "binary_sha256": "84469fae7fac9f041ac9609e2ff318defd3882da92895a863dbcabc894c42d3b",
+        "config_sha256": "769ac392096469bff386a1176e2101e24334481c2a1a95b4526ab89d410b4f4e",
+        "config_source": "embedded_in_tc4",
+        "params": 4489856
+      },
+      "params": 4489856,
+      "config_sha256": "769ac392096469bff386a1176e2101e24334481c2a1a95b4526ab89d410b4f4e",
+      "checkpoint_data_sha256": "7707828fa2b3a1b96d276059643fd93e67443cd505555208f603aa6809b89508",
+      "model_sha256": "7707828fa2b3a1b96d276059643fd93e67443cd505555208f603aa6809b89508",
+      "tokenizer_sha256": "e1e28034aca417244dd48b0d00674a2fae4f033ec16d40be127ce44eaf3bdbf2",
+      "binary_sha256": "84469fae7fac9f041ac9609e2ff318defd3882da92895a863dbcabc894c42d3b",
+      "runtime": {
+        "binary": "generate_v3",
+        "engine": "techcore-engine",
+        "generation_contract": "techcore.generation.v1",
+        "schema": "techcore.generate_v3.selfcheck.v1",
+        "supports": {
+          "eos_included_contract": true,
+          "greedy": true,
+          "prompt_ids_input": true,
+          "sampling": true,
+          "sampling_rng": "xorshift64star",
+          "sampling_temperature": 1.0,
+          "sampling_top_p": 1.0
+        },
+        "version": "0.1.0"
+      },
+      "task_id": "EOS-ALGO-EN-04"
+    },
+    "checks": {
+      "python_checkpoint_sha_matches_safetensors": true,
+      "python_config_sha_matches_file": true,
+      "python_tokenizer_sha_matches": true,
+      "rust_model_sha_matches_tc4": true,
+      "rust_tokenizer_sha_matches": true,
+      "rust_binary_sha_matches": true,
+      "params_match_formula": true,
+      "prompt_tokens_match": true,
+      "completion_tokens_match": true,
+      "finish_reason_match": true,
+      "eos_observed_match": true,
+      "task_id_match": true,
+      "mode_seed_match": true,
+      "error_null": true,
+      "generated_count_match": true
+    },
+    "config_digest_note": "Python model_identity.config_sha256 is SHA-256 of config.json bytes; Rust config_sha256 is SHA-256 of the canonical embedded config; values therefore differ in representation and are both recorded, not equated."
+  },
+  "cpu_benchmark": {
+    "status": "CPU_MICRO_SMOKE_BENCHMARK_ONLY_NOT_50M_NOT_GPU",
+    "gpu_benchmark_runs": 0,
+    "gpu_used": false,
+    "production_evidence_eligible": false,
+    "python_initial_load_wall_ms": 6162.935,
+    "rust_initial_preflight_wall_ms": 252.293,
+    "greedy_generation_runs": 3,
+    "max_new_tokens": 4,
+    "python_wall_ms": {
+      "runs": 3,
+      "min_ms": 52.356,
+      "median_ms": 71.156,
+      "max_ms": 119.653,
+      "mean_ms": 81.055,
+      "all_ms": [
+        119.653,
+        52.356,
+        71.156
+      ]
+    },
+    "rust_wall_ms": {
+      "runs": 3,
+      "min_ms": 245.115,
+      "median_ms": 320.45,
+      "max_ms": 357.507,
+      "mean_ms": 307.691,
+      "all_ms": [
+        320.45,
+        245.115,
+        357.507
+      ]
+    },
+    "python_internal_duration_ms": {
+      "runs": 3,
+      "min_ms": 51.455,
+      "median_ms": 69.758,
+      "max_ms": 118.567,
+      "mean_ms": 79.927,
+      "all_ms": [
+        118.567,
+        51.455,
+        69.758
+      ]
+    },
+    "rust_internal_duration_ms": {
+      "runs": 3,
+      "min_ms": 81.764,
+      "median_ms": 103.299,
+      "max_ms": 124.306,
+      "mean_ms": 103.123,
+      "all_ms": [
+        103.299,
+        81.764,
+        124.306
+      ]
+    },
+    "note": "CPU wall timings include Python in-process decode call / Rust subprocess invocation (including process startup and .tc4 load inside duration). Micro 4.49M fixture only; timings are NOT 50M throughput, NOT training step benchmarks and NOT GPU benchmarks."
+  },
+  "gpu_benchmark_requirements_ref": "eval_v3/reports/task04_gpu_benchmark_requirements.md",
+  "limitations": [
+    "Micro smoke artifacts (4 489 856 params) are not 50M V3 weights; no 50M parity or performance claim.",
+    "TH-06 numeric tolerances and L0-L2 policy are not owner-approved; parity_claimed=false.",
+    "Sampling RNG differs by design between Python and Rust; only per-backend determinism is checked.",
+    "No GPU/CUDA locally; gpu_benchmark_runs=0; no training, no cloud spend, no owner decisions changed."
+  ]
+}

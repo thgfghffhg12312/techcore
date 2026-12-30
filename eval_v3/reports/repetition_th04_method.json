@@ -1,0 +1,35 @@
+{
+  "schema": "techcore.eval_v3.repetition_th04_method.v1",
+  "method_version": "techcore.eval_v3.repetition_th04.v1",
+  "status": "IMPLEMENTED_DIAGNOSTIC_ONLY_NEEDS_OWNER_TH-04",
+  "owner_decision_ref": "Q-TH-04 owner_decision_status=OWNER_APPROVED, completeness=PARTIAL, technical_verification=NOT_VERIFIED, approved_for_implementation=false, execution_authorized=false",
+  "approved_owner_requirements": [
+    "V2 is baseline; degradation relative to baseline is forbidden",
+    "loops, repeated phrases and meaningless continuation must be checked",
+    "separate RU/EN statistics",
+    "absolute thresholds are defined only after V2 baseline analysis, not in advance"
+  ],
+  "residual_owner_items": [
+    "exact definitions/slices comparable to V2 baseline and absolute thresholds are not approved",
+    "no model outputs / V2 baseline aligned slice are present in this task"
+  ],
+  "metric_definitions": {
+    "v3_token_metrics": "reuses v3.generation_contract.repetition_metrics (token n=4 repeated fraction, unique token ratio, max same-token run)",
+    "v2_legacy_word_3gram": "reuses eval_v3.harness.legacy_word_repetition: 1 - unique word 3-grams / total word 3-grams; raw and masked prose reported",
+    "exact_repeats": "identical normalized sentences (>=2 words) repeated; consecutive identical word/token runs",
+    "repeated_fragments": "repeated word 3/5-grams and char 12-grams in masked prose, reported as counts, ratios, top examples",
+    "length_normalization": "all counts paired with denominators and descriptive length buckets (<8, 8-31, 32-127, >=128 tokens/words)",
+    "code_structured_false_positive_control": "fenced code, inline code and top-level valid JSON are masked out of prose metrics; raw metrics and raw text/token evidence retained",
+    "language_support": "Unicode word regex covering Cyrillic + Latin, casefold normalization; RU/EN grouped separately",
+    "raw_evidence": "raw text, text SHA-256, token ids, masked spans and raw n-gram stats are retained for later analysis"
+  },
+  "thresholds": null,
+  "threshold_status": "NEEDS_OWNER_TH-04",
+  "pass_verdict_policy": "NO PASS/FAIL from repetition diagnostics until owner approves thresholds and V2-aligned baseline slice; never keyword-based PASS.",
+  "limitations": [
+    "no V2 model generation outputs or approved baseline slice were available; comparability code exists but a numeric baseline comparison cannot be claimed",
+    "masking is syntactic (fenced/inline code + top-level JSON); un-fenced pseudo-code or nested mixed prose can under/over-mask and raw metrics remain available",
+    "RU/EN analysis is tokenization-based, no lemmatization; natural inflection/word forms are not conflated",
+    "absolute thresholds, loops/meaningless-continuation operational definitions and V2 slices require owner approval (TH-04)"
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "schema": "techcore.kaggle_bench_local_preflight.v1",
+  "generated_at_utc": "2026-12-30T11:50:29Z",
+  "package": "kaggle_bench_50m_v3_v1",
+  "overall": "PASS",
+  "checks_passed": 6,
+  "checks_total": 6,
+  "checks": [
+    {
+      "id": "PF-01",
+      "description": "Ноутбук и benchmark_50m_v3.py существуют; notebook содержит код скрипта",
+      "status": "PASS",
+      "detail": {
+        "notebook_bytes": 64772,
+        "script_bytes": 46822
+      }
+    },
+    {
+      "id": "PF-02",
+      "description": "Notebook — валидный JSON с code cells (конфиг + benchmark)",
+      "status": "PASS",
+      "detail": {
+        "code_cells": 2
+      }
+    },
+    {
+      "id": "PF-03",
+      "description": "Копия 50M модели в benchmark совпадает с trainer/train.py (param count 39,330,304 и forward parity)",
+      "status": "PASS",
+      "detail": {
+        "configs_equal": true,
+        "state_dict_keys_shapes_equal": true,
+        "params_trainer": 39330304,
+        "params_bench": 39330304,
+        "expected_params": 39330304,
+        "forward_max_abs_diff": 0.0,
+        "forward_allclose_1e-5": true
+      }
+    },
+    {
+      "id": "PF-04",
+      "description": "Код извлечённого из notebook выполнен на CPU smoke (BENCHMARK_ONLY, 2 конфига pretrain/sft, loss finite)",
+      "status": "PASS",
+      "detail": {
+        "smoke": {
+          "executed": true,
+          "returncode": 0,
+          "elapsed_s": 7.67
+        },
+        "report_status": "LOCAL_CPU_SMOKE_ONLY",
+        "runs_ok": 2,
+        "runs_total": 2,
+        "training_run": false,
+        "benchmark_only": true,
+        "stdout_tail": "TH-09 benchmark ONLY: no training, no data download, cloud_spend_usd=0; requires GPU for kaggle_quick/kaggle_full\n[bench] profile=local_cpu_smoke device=cpu torch=2.0.1+cpu cuda=False\n[bench] out=D:\\coding\\LLM\\techcore\\kaggle_bench_50m_v3_v1\\local_preflight_artifacts\\benchmark_out\n[bench] 50M params=39,330,304 expected=39,330,304 match=True\n[bench] planned configs=2 repeats=1 skipped=0\n[bench] (1/2 rep 1/1) pretrain_seq32_mb1_ga1 ...\n[bench]   OK median=450.451ms tok/s=71.04 vram=NoneGB loss=9.063335\n[bench] (2/2 rep 1/1) sft_seq32_mb1_ga1 ...\n[bench]   OK median=429.366ms tok/s=74.53 vram=NoneGB loss=8.844129\n[bench] wrote D:\\coding\\LLM\\techcore\\kaggle_bench_50m_v3_v1\\local_preflight_artifacts\\benchmark_out\\benchmark_report.json\n[bench] wrote D:\\coding\\LLM\\techcore\\kaggle_bench_50m_v3_v1\\local_preflight_artifacts\\benchmark_out\\benchmark_report.md\n[bench] status=LOCAL_CPU_SMOKE_ONLY runs_ok=2/2 oom=0 error=0\n[bench] warning: Profile local_cpu_smoke is not the full Task04 B2 protocol (requires 20 warmup + 100 measured and 3 independent processes)\n[bench] exit_code=0\n",
+        "stderr_tail": ""
+      }
+    },
+    {
+      "id": "PF-05",
+      "description": "Локальные источники/токенизатор/28 Task04/NOTICE доступны и согласованы; скачивание не требуется",
+      "status": "PASS",
+      "detail": {
+        "pretrain_merged": {
+          "exists": true,
+          "bytes": 132959254,
+          "sha256": "c222381ad57947cf7fb1758e1ad6e15f72d762d84fd7593bcadd9528b257846d"
+        },
+        "sft_qa_oasst2": {
+          "exists": true,
+          "bytes": 49737553,
+          "sha256": "c762bf4f544f08983e9bd6d568264c3ddc7fe833b63b55e3b96e5e08d77e1606"
+        },
+        "sft_int_persona_conditional": {
+          "exists": true,
+          "bytes": 590537,
+          "sha256": "041163b96f8de0e6186e77957cd2b755782140cced801fedee99d82b87b9c1a3"
+        },
+        "tokenizer": {
+          "vocab_size": 32768,
+          "eos": 0,
+          "user": 6,
+          "assistant": 7
+        },
+        "notice": {
+          "exists": true,
+          "bytes": 198093,
+          "sha256": "8497d8d78d399f105b29fc1b22b73eaf3b3092559122cbd486e08211d5568974"
+        },
+        "trainer": {
+          "exists": true,
+          "bytes": 50089,
+          "sha256": "878a88eff0dadbea162ead5e13ae1d12d75ab9a2c55b21bc4c4a6b1f3eac2252"
+        },
+        "line_counts": {
+          "pretrain_merged": 18292,
+          "sft_qa_oasst2": 14397,
+          "sft_int_persona_conditional": 414
+        },
+        "expected_line_counts": {
+          "pretrain_merged": 18292,
+          "sft_qa_oasst2": 14397,
+          "sft_int_persona_conditional": 414
+        },
+        "task04_clean_sources": 28,
+        "task04_missing_dirs": [],
+        "notice_missing_source_ids": [],
+        "notice_text_blocks": 35,
+        "candidate_manifest_sha256": "97aab212562130d2fdbf7a24b40c7de91716cbb88a73fb80946531c672b2605f"
+      }
+    },
+    {
+      "id": "PF-06",
+      "description": "Guard-состояние сохранено: NOTICE есть, TH-09 pending, V3 сборка/owner_approval/обучение не запускались",
+      "status": "PASS",
+      "detail": {
+        "q_leg_03_status": "APPROVED_BY_OWNER_MESSAGE",
+        "th09_status": "DIRECTION_APPROVED_NUMERIC_PARAMETERS_PENDING_BENCHMARK",
+        "th09_blocking_v3": true,
+        "owner_approval_json_exists": false,
+        "processed_v3_exists": false,
+        "splits_v3_exists": false,
+        "runs_exists": false,
+        "root_notice_exists": true
+      }
+    }
+  ],
+  "environment": {
+    "timestamp_utc": "2026-12-30T11:50:15Z",
+    "python": "3.11.4 (tags/v3.11.4:d2340ef, Jun  7 2023, 05:45:37) [MSC v.1934 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "cpu_count": 16,
+    "package": "D:\\coding\\LLM\\techcore\\kaggle_bench_50m_v3_v1",
+    "workspace": "D:\\coding\\LLM\\techcore",
+    "torch": "2.0.1+cpu",
+    "cuda_available": false,
+    "torch_cuda": null,
+    "kaggle_credentials_available": false,
+    "kaggle_json_exists": false,
+    "kaggle_env_credentials": false,
+    "kaggle_cli": null,
+    "nbformat_available": true
+  },
+  "artifacts": {
+    "benchmark_script": {
+      "path": "kaggle_bench_50m_v3_v1/benchmark_50m_v3.py",
+      "bytes": 46822,
+      "sha256": "2ee2f31ecd2e69bd403d751d297667a8d62744edd901b2239fb50f14d83517aa"
+    },
+    "notebook": {
+      "path": "kaggle_bench_50m_v3_v1/benchmark_50m_v3_kaggle.ipynb",
+      "bytes": 64772,
+      "sha256": "f7578f445cd384d159e124f8b40a1b0e68319dc4b02364f46120ba5991984cfb"
+    },
+    "trainer": {
+      "path": "trainer/train.py",
+      "sha256": "878a88eff0dadbea162ead5e13ae1d12d75ab9a2c55b21bc4c4a6b1f3eac2252"
+    },
+    "smoke_report_json": {
+      "path": "kaggle_bench_50m_v3_v1/local_preflight_artifacts/benchmark_out/benchmark_report.json",
+      "sha256": "1ef22e12fb359a34dff1acdd93fcf73b6a67d5d143b3dfc83b9c4c5eb82e1f9f"
+    },
+    "smoke_report_md": {
+      "path": "kaggle_bench_50m_v3_v1/local_preflight_artifacts/benchmark_out/benchmark_report.md",
+      "sha256": "3f9fec767a6e5d18976c3f02fae631e4fe8f769dae0cfd7ee1c631235df729f4"
+    }
+  },
+  "local_cpu_smoke": {
+    "profile": "local_cpu_smoke",
+    "status": "LOCAL_CPU_SMOKE_ONLY",
+    "runs": [
+      {
+        "label": "pretrain_seq32_mb1_ga1",
+        "mode": "pretrain",
+        "seq_len": 32,
+        "micro_batch": 1,
+        "grad_accum": 1,
+        "status": "OK",
+        "tokens_per_second": 71.04,
+        "step_time_ms": {
+          "median": 450.451,
+          "mean": 450.451,
+          "p90": 450.451,
+          "p95": 450.451,
+          "min": 450.451,
+          "max": 450.451
+        },
+        "loss_finite": true
+      },
+      {
+        "label": "sft_seq32_mb1_ga1",
+        "mode": "sft",
+        "seq_len": 32,
+        "micro_batch": 1,
+        "grad_accum": 1,
+        "status": "OK",
+        "tokens_per_second": 74.53,
+        "step_time_ms": {
+          "median": 429.366,
+          "mean": 429.366,
+          "p90": 429.366,
+          "p95": 429.366,
+          "min": 429.366,
+          "max": 429.366
+        },
+        "loss_finite": true
+      }
+    ]
+  },
+  "benchmark_only": true,
+  "training_run": false,
+  "gpu_benchmark_runs": 0,
+  "training_runs": 0,
+  "cloud_spend_usd": 0,
+  "kaggle_upload_performed": false,
+  "kaggle_upload_blocked_reason": "Kaggle credentials not found locally (kaggle.json / KAGGLE_USERNAME+KAGGLE_KEY); manual upload by owner required",
+  "next_steps": [
+    "Owner uploads benchmark_50m_v3_kaggle.ipynb to Kaggle (New Notebook -> Import Notebook), selects free GPU T4 x1, runs all.",
+    "Download benchmark_report.json/md from /kaggle/working/benchmark_50m_v3/ and provide to owner/agent for TH-09 review.",
+    "Owner explicitly approves numeric TH-09 parameters/budget before any V3 real build/owner_approval.json/training."
+  ]
+}

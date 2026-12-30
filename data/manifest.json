@@ -1,0 +1,538 @@
+{
+  "version": 1,
+  "generated": "2026-12-23",
+  "project": "TechCore-600M",
+  "description": "Verified data sources only. All URLs/IDs/sizes checked on 2026-12-23 via GitHub API, HuggingFace API and archive.org metadata. Sizes are compressed download bytes unless noted.",
+  "profile_usage": {
+    "core": "Small local-friendly set (~2.8 GB): Markdown docs + the-stack-smol selected languages + RU/EN Q&A. the-stack-smol is gated and needs HF_TOKEN.",
+    "full": "Adds large sources (~111 GB total). Cloud mode only on this machine: --cloud hf --hf-repo USER/REPO (downloads one file, uploads, deletes local copy).",
+    "optional": "Only selected via --source NAME (e.g. se-stackoverflow-posts, 23 GB single archive)."
+  },
+  "profiles": {
+    "core": [
+      "docs-rust-book",
+      "docs-cpython",
+      "docs-mdn-en",
+      "docs-mdn-ru",
+      "docs-kubernetes",
+      "docs-docker",
+      "docs-tldr",
+      "code-the-stack-smol",
+      "qa-oasst2",
+      "qa-ru-stackoverflow",
+      "qa-habr-vikhrmodels",
+      "qa-habr-its5q",
+      "qa-habr-georgiyozhegov"
+    ],
+    "full": [
+      "code-starcoderdata",
+      "wiki-en-ru",
+      "smollm-cosmopedia-sample",
+      "smollm-fineweb-sample",
+      "se-unix",
+      "se-superuser",
+      "se-askubuntu",
+      "se-serverfault",
+      "se-softwareengineering",
+      "se-ru-stackoverflow"
+    ],
+    "optional": [
+      "se-stackoverflow-posts"
+    ]
+  },
+  "sources": [
+    {
+      "name": "docs-rust-book",
+      "title": "The Rust Programming Language (book)",
+      "kind": "git",
+      "repo": "https://github.com/rust-lang/book.git",
+      "ref": "main",
+      "sparse": [
+        "src"
+      ],
+      "profiles": [
+        "core"
+      ],
+      "stage": "pretrain",
+      "language": "en",
+      "format": "Markdown",
+      "license": "MIT OR Apache-2.0",
+      "license_verified": true,
+      "est_bytes": 2368412,
+      "size_note": "GitHub tree API: src/ = 140 files, 2,368,412 bytes (2026-12-23)"
+    },
+    {
+      "name": "docs-cpython",
+      "title": "CPython documentation",
+      "kind": "git",
+      "repo": "https://github.com/python/cpython.git",
+      "ref": "main",
+      "sparse": [
+        "Doc"
+      ],
+      "profiles": [
+        "core"
+      ],
+      "stage": "pretrain",
+      "language": "en",
+      "format": "reStructuredText/Markdown",
+      "license": "PSF-2.0",
+      "license_verified": true,
+      "est_bytes": 18257589,
+      "size_note": "GitHub tree API: Doc/ = 672 files, 18,257,589 bytes"
+    },
+    {
+      "name": "docs-mdn-en",
+      "title": "MDN content (English)",
+      "kind": "git",
+      "repo": "https://github.com/mdn/content.git",
+      "ref": "main",
+      "sparse": [
+        "files"
+      ],
+      "profiles": [
+        "core"
+      ],
+      "stage": "pretrain",
+      "language": "en",
+      "format": "Markdown",
+      "license": "CC-BY-SA-2.5 (prose); CC0-1.0 (code examples after 2010-08-20)",
+      "license_verified": true,
+      "est_bytes": 116768479,
+      "size_note": "GitHub tree API: files/ = 16,411 files, 116,768,479 bytes"
+    },
+    {
+      "name": "docs-mdn-ru",
+      "title": "MDN translated content (Russian)",
+      "kind": "git",
+      "repo": "https://github.com/mdn/translated-content.git",
+      "ref": "main",
+      "sparse": [
+        "files/ru"
+      ],
+      "profiles": [
+        "core"
+      ],
+      "stage": "pretrain",
+      "language": "ru",
+      "format": "Markdown",
+      "license": "CC-BY-SA-2.5 (prose); CC0-1.0 (code examples after 2010-08-20)",
+      "license_verified": true,
+      "est_bytes": 22358972,
+      "size_note": "GitHub tree API was truncated=True; files/ru/ >= 22,358,972 bytes (2,857 files in partial tree). Real size is larger or equal."
+    },
+    {
+      "name": "docs-kubernetes",
+      "title": "Kubernetes website docs (en + ru)",
+      "kind": "git",
+      "repo": "https://github.com/kubernetes/website.git",
+      "ref": "main",
+      "sparse": [
+        "content/en/docs",
+        "content/ru/docs"
+      ],
+      "profiles": [
+        "core"
+      ],
+      "stage": "pretrain",
+      "language": "en, ru",
+      "format": "Markdown",
+      "license": "CC-BY-4.0",
+      "license_verified": true,
+      "est_bytes": 19642390,
+      "size_note": "GitHub tree API: content/en/docs = 18,104,170 bytes; content/ru/docs = 1,538,220 bytes"
+    },
+    {
+      "name": "docs-docker",
+      "title": "Docker documentation",
+      "kind": "git",
+      "repo": "https://github.com/docker/docs.git",
+      "ref": "main",
+      "sparse": [
+        "content"
+      ],
+      "profiles": [
+        "core"
+      ],
+      "stage": "pretrain",
+      "language": "en",
+      "format": "Markdown",
+      "license": "Apache-2.0",
+      "license_verified": true,
+      "est_bytes": 18259967,
+      "size_note": "GitHub tree API: content/ = 1,148 files, 18,259,967 bytes"
+    },
+    {
+      "name": "docs-tldr",
+      "title": "tldr-pages",
+      "kind": "git",
+      "repo": "https://github.com/tldr-pages/tldr.git",
+      "ref": "main",
+      "sparse": [
+        "pages"
+      ],
+      "profiles": [
+        "core"
+      ],
+      "stage": "pretrain",
+      "language": "multilingual (en/ru among others)",
+      "format": "Markdown",
+      "license": "CC-BY-4.0 (pages); MIT (scripts/)",
+      "license_verified": true,
+      "est_bytes": 4510716,
+      "size_note": "GitHub tree API: pages/ = 7,766 files, 4,510,716 bytes"
+    },
+    {
+      "name": "docs-archwiki",
+      "title": "ArchWiki offline docs (lahwaacz/arch-wiki-docs)",
+      "kind": "manual",
+      "repo": "https://github.com/lahwaacz/arch-wiki-docs",
+      "profiles": [],
+      "stage": "pretrain",
+      "language": "en (multi-lang option)",
+      "format": "HTML/offline docs generated by downloader",
+      "license": "GPL-3.0 (repo code); GFDL-1.3+ (ArchWiki content)",
+      "license_verified": true,
+      "est_bytes": 0,
+      "size_note": "Repo is a downloader script (81 KB, no data dump, no GitHub releases). Real dump size НЕ ПРОВЕРЕНО; excluded from auto-download."
+    },
+    {
+      "name": "code-the-stack-smol",
+      "title": "bigcode/the-stack-smol (selected languages)",
+      "kind": "hf",
+      "dataset": "bigcode/the-stack-smol",
+      "files": [
+        "data/c/data.json",
+        "data/c++/data.json",
+        "data/dockerfile/data.json",
+        "data/python/data.json",
+        "data/rust/data.json",
+        "data/shell/data.json",
+        "data/sql/data.json"
+      ],
+      "profiles": [
+        "core"
+      ],
+      "stage": "pretrain",
+      "language": "code",
+      "format": "JSON (one file per language)",
+      "license": "НЕ ПРОВЕРЕНО (README 401; cardData license отсутствует; gated=auto)",
+      "license_verified": false,
+      "gated": "auto",
+      "requires_token": true,
+      "expected_files": 7,
+      "expected_bytes": 708077206,
+      "size_note": "7 verified files; YAML directory is absent in this dataset (checked tree API)."
+    },
+    {
+      "name": "code-starcoderdata",
+      "title": "bigcode/starcoderdata (selected languages)",
+      "kind": "hf",
+      "dataset": "bigcode/starcoderdata",
+      "patterns": [
+        "rust/*",
+        "python/*",
+        "c/*",
+        "cpp/*",
+        "shell/*",
+        "sql/*",
+        "yaml/*",
+        "dockerfile/*"
+      ],
+      "profiles": [
+        "full"
+      ],
+      "stage": "pretrain",
+      "language": "code",
+      "format": "Parquet",
+      "license": "other (BigCode terms; README 401; НЕ ПРОВЕРЕНО до принятия gate)",
+      "license_verified": false,
+      "gated": "auto",
+      "requires_token": true,
+      "expected_files": 189,
+      "expected_bytes": 68797058891,
+      "size_note": "rust 2.883 GB (9 files), python 23.159 GB (59), c 19.097 GB (53), cpp 16.423 GB (48), shell 1.520 GB (4), sql 3.385 GB (11), yaml 2.098 GB (4), dockerfile 0.231 GB (1)."
+    },
+    {
+      "name": "smollm-cosmopedia-sample",
+      "title": "HuggingFaceTB/smollm-corpus / cosmopedia-v2 (5 files sample)",
+      "kind": "hf",
+      "dataset": "HuggingFaceTB/smollm-corpus",
+      "patterns": [
+        "cosmopedia-v2/*"
+      ],
+      "max_files": 5,
+      "profiles": [
+        "full"
+      ],
+      "stage": "pretrain",
+      "language": "en",
+      "format": "Parquet",
+      "license": "ODC-BY (dataset card)",
+      "license_verified": true,
+      "expected_files": 5,
+      "expected_bytes": 5879393188,
+      "size_note": "First 5 sorted files of 104; full subset is 122.36 GB compressed / 211.2 GB text / 39.1M rows. Sample ~5.88 GB compressed."
+    },
+    {
+      "name": "smollm-fineweb-sample",
+      "title": "HuggingFaceTB/smollm-corpus / fineweb-edu-dedup (5 files sample)",
+      "kind": "hf",
+      "dataset": "HuggingFaceTB/smollm-corpus",
+      "patterns": [
+        "fineweb-edu-dedup/*"
+      ],
+      "max_files": 5,
+      "profiles": [
+        "full"
+      ],
+      "stage": "pretrain",
+      "language": "en",
+      "format": "Parquet",
+      "license": "ODC-BY (dataset card)",
+      "license_verified": true,
+      "expected_files": 5,
+      "expected_bytes": 11953135948,
+      "size_note": "First 5 sorted files of 234; full subset is 550.07 GB compressed / 927.9 GB text / 190.2M rows. Sample ~11.95 GB compressed."
+    },
+    {
+      "name": "wiki-en-ru",
+      "title": "wikimedia/wikipedia 20231101.en + 20231101.ru",
+      "kind": "hf",
+      "dataset": "wikimedia/wikipedia",
+      "patterns": [
+        "20231101.en/*",
+        "20231101.ru/*"
+      ],
+      "profiles": [
+        "full"
+      ],
+      "stage": "pretrain",
+      "language": "en, ru",
+      "format": "Parquet",
+      "license": "CC-BY-SA-3.0 + GFDL",
+      "license_verified": true,
+      "expected_files": 62,
+      "expected_bytes": 16507778619,
+      "size_note": "en: 41 files, 11,630,929,031 bytes, 6,407,814 rows, 20.254 GB in-memory; ru: 21 files, 4,876,849,588 bytes, 1,945,063 rows, 10.295 GB in-memory. Do NOT download all 300+ languages."
+    },
+    {
+      "name": "qa-oasst2",
+      "title": "OpenAssistant/oasst2 (parquet train+validation)",
+      "kind": "hf",
+      "dataset": "OpenAssistant/oasst2",
+      "files": [
+        "data/train-00000-of-00001-88ba0162028a73fc.parquet",
+        "data/validation-00000-of-00001-1deeef95c3248fe0.parquet"
+      ],
+      "profiles": [
+        "core"
+      ],
+      "stage": "sft",
+      "language": "en, ru + others (filter ru/en)",
+      "format": "Parquet",
+      "license": "Apache-2.0",
+      "license_verified": true,
+      "expected_files": 2,
+      "expected_bytes": 66674129,
+      "size_note": "135,174 rows (128,575 train + 6,599 validation); 0.109 GB in-memory."
+    },
+    {
+      "name": "qa-ru-stackoverflow",
+      "title": "IlyaGusev/ru_stackoverflow",
+      "kind": "hf",
+      "dataset": "IlyaGusev/ru_stackoverflow",
+      "files": [
+        "ru_stackoverflow.jsonl.zst"
+      ],
+      "profiles": [
+        "core"
+      ],
+      "stage": "sft",
+      "language": "ru",
+      "format": "JSONL zstd",
+      "license": "CC-BY-SA-2.5 (per dataset card; StackOverflow content is 2.5/3.0/4.0 by date)",
+      "license_verified": true,
+      "expected_files": 1,
+      "expected_bytes": 670468664,
+      "size_note": "437,604 questions, 3.01 GB uncompressed; fields include answers[].is_accepted and answers[].score."
+    },
+    {
+      "name": "qa-habr-vikhrmodels",
+      "title": "Vikhrmodels/habr_qa_sbs",
+      "kind": "hf",
+      "dataset": "Vikhrmodels/habr_qa_sbs",
+      "files": [
+        "data/train-00000-of-00001-0ea1bde2c2e23832.parquet"
+      ],
+      "profiles": [
+        "core"
+      ],
+      "stage": "sft",
+      "language": "ru",
+      "format": "Parquet (question, best, bad)",
+      "license": "Apache-2.0 (dataset card); права на контент Habr НЕ ПРОВЕРЕНО",
+      "license_verified": false,
+      "expected_files": 1,
+      "expected_bytes": 65044080,
+      "size_note": "102,558 rows; 119,263,751 bytes uncompressed; best=most liked, bad=least liked."
+    },
+    {
+      "name": "qa-habr-its5q",
+      "title": "its5Q/habr_qna",
+      "kind": "hf",
+      "dataset": "its5Q/habr_qna",
+      "files": [
+        "questions.jsonl.zst"
+      ],
+      "profiles": [
+        "core"
+      ],
+      "stage": "sft",
+      "language": "ru",
+      "format": "JSONL zstd",
+      "license": "CC0-1.0 (dataset card); права на контент Habr НЕ ПРОВЕРЕНО",
+      "license_verified": false,
+      "expected_files": 1,
+      "expected_bytes": 499328323,
+      "size_note": "Compressed size 0.50 GB; uncompressed size НЕ ПРОВЕРЕНО."
+    },
+    {
+      "name": "qa-habr-georgiyozhegov",
+      "title": "georgiyozhegov/habr",
+      "kind": "hf",
+      "dataset": "georgiyozhegov/habr",
+      "files": [
+        "habr.zip"
+      ],
+      "profiles": [
+        "core"
+      ],
+      "stage": "pretrain",
+      "language": "ru",
+      "format": "ZIP of Markdown articles",
+      "license": "MIT (dataset card); права на контент Habr НЕ ПРОВЕРЕНО",
+      "license_verified": false,
+      "expected_files": 1,
+      "expected_bytes": 597426987,
+      "size_note": "Dataset card: articles from habr.com in Markdown, plain text without source code/tables/HTML."
+    },
+    {
+      "name": "se-unix",
+      "title": "StackExchange unix.stackexchange.com dump",
+      "kind": "url",
+      "url": "https://archive.org/download/stackexchange/unix.stackexchange.com.7z",
+      "filename": "unix.stackexchange.com.7z",
+      "profiles": [
+        "full"
+      ],
+      "stage": "sft+pretrain",
+      "language": "en",
+      "format": "7z archive of XML dumps",
+      "license": "CC-BY-SA 2.5/3.0/4.0 by post date (stackoverflow.com/help/licensing)",
+      "license_verified": true,
+      "expected_bytes": 705946631,
+      "sha1": "628c865b7667e093f890d76f0b0bfcfcc7ce6c1a"
+    },
+    {
+      "name": "se-superuser",
+      "title": "StackExchange superuser.com dump",
+      "kind": "url",
+      "url": "https://archive.org/download/stackexchange/superuser.com.7z",
+      "filename": "superuser.com.7z",
+      "profiles": [
+        "full"
+      ],
+      "stage": "sft+pretrain",
+      "language": "en",
+      "format": "7z archive of XML dumps",
+      "license": "CC-BY-SA 2.5/3.0/4.0 by post date",
+      "license_verified": true,
+      "expected_bytes": 1294499667,
+      "sha1": "bb6ffb10cdd148dedde5a978d4efe2bd52f1d2a1"
+    },
+    {
+      "name": "se-askubuntu",
+      "title": "StackExchange askubuntu.com dump",
+      "kind": "url",
+      "url": "https://archive.org/download/stackexchange/askubuntu.com.7z",
+      "filename": "askubuntu.com.7z",
+      "profiles": [
+        "full"
+      ],
+      "stage": "sft+pretrain",
+      "language": "en",
+      "format": "7z archive of XML dumps",
+      "license": "CC-BY-SA 2.5/3.0/4.0 by post date",
+      "license_verified": true,
+      "expected_bytes": 1071610861,
+      "sha1": "15102a3bfa4578cd67ed34df8952ed5064184c7a"
+    },
+    {
+      "name": "se-serverfault",
+      "title": "StackExchange serverfault.com dump",
+      "kind": "url",
+      "url": "https://archive.org/download/stackexchange/serverfault.com.7z",
+      "filename": "serverfault.com.7z",
+      "profiles": [
+        "full"
+      ],
+      "stage": "sft+pretrain",
+      "language": "en",
+      "format": "7z archive of XML dumps",
+      "license": "CC-BY-SA 2.5/3.0/4.0 by post date",
+      "license_verified": true,
+      "expected_bytes": 859606467,
+      "sha1": "d9e7c0987f9e11c44d279aa95e1345f8563b1f81"
+    },
+    {
+      "name": "se-softwareengineering",
+      "title": "StackExchange softwareengineering.stackexchange.com dump",
+      "kind": "url",
+      "url": "https://archive.org/download/stackexchange/softwareengineering.stackexchange.com.7z",
+      "filename": "softwareengineering.stackexchange.com.7z",
+      "profiles": [
+        "full"
+      ],
+      "stage": "sft+pretrain",
+      "language": "en",
+      "format": "7z archive of XML dumps",
+      "license": "CC-BY-SA 2.5/3.0/4.0 by post date",
+      "license_verified": true,
+      "expected_bytes": 363040159,
+      "sha1": "164eb3ffadd794221f7be21c3b20759538be56af"
+    },
+    {
+      "name": "se-ru-stackoverflow",
+      "title": "StackExchange ru.stackoverflow.com dump",
+      "kind": "url",
+      "url": "https://archive.org/download/stackexchange/ru.stackoverflow.com.7z",
+      "filename": "ru.stackoverflow.com.7z",
+      "profiles": [
+        "full"
+      ],
+      "stage": "sft+pretrain",
+      "language": "ru",
+      "format": "7z archive of XML dumps",
+      "license": "CC-BY-SA 2.5/3.0/4.0 by post date",
+      "license_verified": true,
+      "expected_bytes": 1060807944,
+      "sha1": "32a8897c021e9c943b93f8fd70dfafb180925451"
+    },
+    {
+      "name": "se-stackoverflow-posts",
+      "title": "StackOverflow stackoverflow.com-Posts.7z (optional, 23 GB)",
+      "kind": "url",
+      "url": "https://archive.org/download/stackexchange/stackoverflow.com-Posts.7z",
+      "filename": "stackoverflow.com-Posts.7z",
+      "profiles": [],
+      "stage": "sft+pretrain",
+      "language": "en",
+      "format": "7z archive of XML (Posts: questions + answers)",
+      "license": "CC-BY-SA 2.5/3.0/4.0 by post date",
+      "license_verified": true,
+      "expected_bytes": 23026928274,
+      "sha1": "ea0b89fea1848593028a368b2bea046df9e835ef"
+    }
+  ]
+}

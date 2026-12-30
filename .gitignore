@@ -1,0 +1,29 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Local build artifacts
+target/
+runs/
+out_*/
+*.egg-info/
+
+# Datasets, tokenized bins, checkpoints and weights
+data/processed*/
+data/splits/
+data/raw_data/
+data/research_acquisition*/
+*.bin
+*.pt
+*.safetensors
+checkpoint*.pt
+*.tc4
+kaggle_bundle*/
+candidate_merged_dataset_v1/
+
+# Local/private
+.serena/
+.env
+*.log

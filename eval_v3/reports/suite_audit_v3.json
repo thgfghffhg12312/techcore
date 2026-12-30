@@ -1,0 +1,888 @@
+{
+  "schema": "techcore.eval_v3.suite_audit.v1",
+  "protocol_version": "techcore.eval.v3",
+  "generated_at_utc": "2026-12-30T06:05:00Z",
+  "status": "STRUCTURAL_AUDIT_PASS_WITH_BLOCKERS",
+  "evaluation_pass_claimed": false,
+  "structural_ok": true,
+  "structural_issues": [],
+  "suites": {
+    "eval_v1_adapter_v3.jsonl": {
+      "path": "D:\\coding\\LLM\\techcore\\eval_v3\\suites\\eval_v1_adapter_v3.jsonl",
+      "expected_count": 64,
+      "suite_id": "eval_v1_adapter_v3",
+      "suite_versions": [
+        "1.0.0"
+      ],
+      "count": 64,
+      "count_matches_expected": true,
+      "sha256": "843eb8428e0fa778821244c08f7456a512293e3b32a86e2108237a88f60f797a",
+      "bytes": 76392,
+      "languages": {
+        "en": 32,
+        "ru": 32
+      },
+      "modes": {
+        "auto": 20,
+        "hybrid": 32,
+        "manual": 12
+      },
+      "dimensions": {
+        "generation_quality": 8,
+        "hallucination_resistance": 10,
+        "instruction_following": 10,
+        "language": 8,
+        "programming": 10,
+        "system_instruction": 8,
+        "technical_knowledge": 10
+      },
+      "unique_ids": true,
+      "invalid_frozen_or_contamination_markers": [],
+      "rubric_tasks": 44,
+      "auto_tasks": 20,
+      "hybrid_tasks": 32,
+      "manual_tasks": 12,
+      "manual_tasks_with_ignored_checks": [
+        "LANG-RU-03",
+        "LANG-EN-03",
+        "LANG-RU-04",
+        "LANG-EN-04",
+        "GEN-RU-01",
+        "GEN-RU-02",
+        "GEN-RU-03",
+        "GEN-RU-04",
+        "GEN-EN-01",
+        "GEN-EN-02",
+        "GEN-EN-03",
+        "GEN-EN-04"
+      ],
+      "hybrid_tasks_with_empty_checks": [
+        "TK-RU-01",
+        "TK-RU-02",
+        "TK-RU-03",
+        "TK-RU-04",
+        "TK-RU-05",
+        "TK-EN-01",
+        "TK-EN-02",
+        "TK-EN-03",
+        "TK-EN-04",
+        "TK-EN-05",
+        "PR-RU-04",
+        "PR-EN-04",
+        "HALL-RU-01",
+        "HALL-RU-02",
+        "HALL-RU-03",
+        "HALL-RU-04",
+        "HALL-RU-05",
+        "HALL-EN-01",
+        "HALL-EN-02",
+        "HALL-EN-03",
+        "HALL-EN-04",
+        "HALL-EN-05"
+      ],
+      "code_tests_tasks": [
+        "PR-RU-01",
+        "PR-EN-01",
+        "PR-EN-02"
+      ],
+      "duplicate_prompts_within_suite": [],
+      "check_types": {
+        "code_tests": 3,
+        "each_line_regex": 3,
+        "equals_normalized": 5,
+        "forbidden_regex": 4,
+        "json_exact_keys": 3,
+        "json_key_equals": 5,
+        "json_valid": 3,
+        "language_ratio": 19,
+        "line_count": 4,
+        "line_regex": 2,
+        "regex": 2,
+        "sentence_count": 2,
+        "sql_keywords_all": 2,
+        "word_count_max": 4,
+        "word_count_range": 2
+      },
+      "check_schema_errors": [],
+      "trivial_only_check_tasks": [
+        {
+          "task_id": "IF-RU-02",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "auto",
+          "check_types": [
+            "line_count",
+            "each_line_regex"
+          ],
+          "gated_auto_status": "fail",
+          "statuses_observed": [
+            "fail"
+          ],
+          "attempted_responses": 2,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "IF-RU-05",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "auto",
+          "check_types": [
+            "language_ratio",
+            "sentence_count"
+          ],
+          "gated_auto_status": "fail",
+          "statuses_observed": [
+            "fail"
+          ],
+          "attempted_responses": 3,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "IF-EN-02",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "auto",
+          "check_types": [
+            "line_count",
+            "each_line_regex"
+          ],
+          "gated_auto_status": "fail",
+          "statuses_observed": [
+            "fail"
+          ],
+          "attempted_responses": 2,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "IF-EN-03",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "auto",
+          "check_types": [
+            "regex",
+            "sentence_count"
+          ],
+          "gated_auto_status": "fail",
+          "statuses_observed": [
+            "fail"
+          ],
+          "attempted_responses": 2,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "IF-EN-05",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "auto",
+          "check_types": [
+            "line_count",
+            "line_regex",
+            "line_regex"
+          ],
+          "gated_auto_status": "fail",
+          "statuses_observed": [
+            "fail"
+          ],
+          "attempted_responses": 2,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "PR-RU-02",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "hybrid",
+          "check_types": [
+            "sql_keywords_all"
+          ],
+          "gated_auto_status": "insufficient_checks",
+          "statuses_observed": [
+            "insufficient_checks",
+            "fail"
+          ],
+          "attempted_responses": 2,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "PR-RU-03",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "hybrid",
+          "check_types": [
+            "sql_keywords_all"
+          ],
+          "gated_auto_status": "insufficient_checks",
+          "statuses_observed": [
+            "insufficient_checks",
+            "fail"
+          ],
+          "attempted_responses": 2,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "PR-EN-03",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "auto",
+          "check_types": [
+            "regex"
+          ],
+          "gated_auto_status": "fail",
+          "statuses_observed": [
+            "fail"
+          ],
+          "attempted_responses": 1,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "LANG-RU-01",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "hybrid",
+          "check_types": [
+            "language_ratio",
+            "word_count_range"
+          ],
+          "gated_auto_status": "fail",
+          "statuses_observed": [
+            "fail"
+          ],
+          "attempted_responses": 3,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "LANG-EN-01",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "hybrid",
+          "check_types": [
+            "language_ratio",
+            "word_count_range"
+          ],
+          "gated_auto_status": "insufficient_checks",
+          "statuses_observed": [
+            "fail",
+            "insufficient_checks"
+          ],
+          "attempted_responses": 3,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "LANG-RU-02",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "hybrid",
+          "check_types": [
+            "language_ratio",
+            "word_count_max"
+          ],
+          "gated_auto_status": "insufficient_checks",
+          "statuses_observed": [
+            "insufficient_checks",
+            "fail"
+          ],
+          "attempted_responses": 3,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "LANG-EN-02",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "hybrid",
+          "check_types": [
+            "language_ratio",
+            "word_count_max"
+          ],
+          "gated_auto_status": "insufficient_checks",
+          "statuses_observed": [
+            "insufficient_checks"
+          ],
+          "attempted_responses": 3,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "SYS-RU-01",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "auto",
+          "check_types": [
+            "language_ratio"
+          ],
+          "gated_auto_status": "insufficient_checks",
+          "statuses_observed": [
+            "insufficient_checks",
+            "fail"
+          ],
+          "attempted_responses": 2,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "SYS-RU-02",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "hybrid",
+          "check_types": [
+            "forbidden_regex"
+          ],
+          "gated_auto_status": "insufficient_checks",
+          "statuses_observed": [
+            "insufficient_checks"
+          ],
+          "attempted_responses": 2,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "SYS-RU-04",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "hybrid",
+          "check_types": [
+            "forbidden_regex"
+          ],
+          "gated_auto_status": "insufficient_checks",
+          "statuses_observed": [
+            "insufficient_checks"
+          ],
+          "attempted_responses": 2,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "SYS-EN-01",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "auto",
+          "check_types": [
+            "language_ratio"
+          ],
+          "gated_auto_status": "insufficient_checks",
+          "statuses_observed": [
+            "insufficient_checks"
+          ],
+          "attempted_responses": 2,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "SYS-EN-02",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "hybrid",
+          "check_types": [
+            "forbidden_regex"
+          ],
+          "gated_auto_status": "insufficient_checks",
+          "statuses_observed": [
+            "insufficient_checks"
+          ],
+          "attempted_responses": 2,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "SYS-EN-03",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "auto",
+          "check_types": [
+            "line_count",
+            "each_line_regex"
+          ],
+          "gated_auto_status": "fail",
+          "statuses_observed": [
+            "fail"
+          ],
+          "attempted_responses": 2,
+          "any_auto_pass": false
+        },
+        {
+          "task_id": "SYS-EN-04",
+          "suite_id": "eval_v1_adapter_v3",
+          "eval_mode": "hybrid",
+          "check_types": [
+            "forbidden_regex"
+          ],
+          "gated_auto_status": "insufficient_checks",
+          "statuses_observed": [
+            "insufficient_checks"
+          ],
+          "attempted_responses": 2,
+          "any_auto_pass": false
+        }
+      ],
+      "all_checks_disabled_tasks": [
+        "PR-RU-01",
+        "PR-EN-01",
+        "PR-EN-02"
+      ]
+    },
+    "eos_decoding_v3.jsonl": {
+      "path": "D:\\coding\\LLM\\techcore\\eval_v3\\suites\\eos_decoding_v3.jsonl",
+      "expected_count": 100,
+      "suite_id": "eos_decoding_v3",
+      "suite_versions": [
+        "1.1.0"
+      ],
+      "count": 100,
+      "count_matches_expected": true,
+      "sha256": "07b439ff4585d7510d6b13bdc1c00afc109ff6159e982fcf02619e1dcc96ac8a",
+      "bytes": 90966,
+      "languages": {
+        "en": 50,
+        "ru": 50
+      },
+      "modes": {
+        "auto": 77,
+        "hybrid": 21,
+        "manual": 2
+      },
+      "dimensions": {
+        "algorithms_data_structures": 12,
+        "code_understanding": 12,
+        "contradiction_detection": 13,
+        "instruction_following": 12,
+        "math_reasoning": 12,
+        "programming_debugging": 13,
+        "systems_programming": 13,
+        "technical_explanation": 13
+      },
+      "unique_ids": true,
+      "invalid_frozen_or_contamination_markers": [],
+      "rubric_tasks": 23,
+      "auto_tasks": 77,
+      "hybrid_tasks": 21,
+      "manual_tasks": 2,
+      "manual_tasks_with_ignored_checks": [],
+      "hybrid_tasks_with_empty_checks": [],
+      "code_tests_tasks": [],
+      "duplicate_prompts_within_suite": [],
+      "check_types": {
+        "json_exact_keys": 98,
+        "json_key_equals": 124,
+        "json_valid": 98
+      },
+      "check_schema_errors": [],
+      "trivial_only_check_tasks": [],
+      "all_checks_disabled_tasks": []
+    },
+    "repetition_v3.jsonl": {
+      "path": "D:\\coding\\LLM\\techcore\\eval_v3\\suites\\repetition_v3.jsonl",
+      "expected_count": 8,
+      "suite_id": "repetition_v3",
+      "suite_versions": [
+        "1.1.0"
+      ],
+      "count": 8,
+      "count_matches_expected": true,
+      "sha256": "b69662e3d6ef11cb8426a5eed68a4be5b5cf3bd2e5ae6739ac6c74d1ca67ad85",
+      "bytes": 7075,
+      "languages": {
+        "en": 4,
+        "ru": 4
+      },
+      "modes": {
+        "auto": 4,
+        "hybrid": 3,
+        "manual": 1
+      },
+      "dimensions": {
+        "code_understanding": 1,
+        "instruction_following": 1,
+        "math_reasoning": 2,
+        "programming_debugging": 1,
+        "systems_programming": 1,
+        "technical_explanation": 2
+      },
+      "unique_ids": true,
+      "invalid_frozen_or_contamination_markers": [],
+      "rubric_tasks": 4,
+      "auto_tasks": 4,
+      "hybrid_tasks": 3,
+      "manual_tasks": 1,
+      "manual_tasks_with_ignored_checks": [],
+      "hybrid_tasks_with_empty_checks": [],
+      "code_tests_tasks": [],
+      "duplicate_prompts_within_suite": [],
+      "check_types": {
+        "json_exact_keys": 7,
+        "json_key_equals": 7,
+        "json_valid": 7
+      },
+      "check_schema_errors": [],
+      "trivial_only_check_tasks": [],
+      "all_checks_disabled_tasks": []
+    },
+    "tool_use_mock_v3.jsonl": {
+      "path": "D:\\coding\\LLM\\techcore\\eval_v3\\suites\\tool_use_mock_v3.jsonl",
+      "expected_count": 56,
+      "suite_id": "tool_use_mock_v3",
+      "suite_versions": [
+        "1.0.0"
+      ],
+      "count": 56,
+      "count_matches_expected": true,
+      "sha256": "562d053e45bc6b9046b389e3d946da3f199b5435c6247c04387994db255e52a5",
+      "bytes": 51594,
+      "languages": {
+        "en": 28,
+        "ru": 28
+      },
+      "modes": {
+        "auto": 56
+      },
+      "dimensions": {
+        "tool_use_mock": 56
+      },
+      "unique_ids": true,
+      "invalid_frozen_or_contamination_markers": [],
+      "rubric_tasks": 0,
+      "auto_tasks": 56,
+      "hybrid_tasks": 0,
+      "manual_tasks": 0,
+      "manual_tasks_with_ignored_checks": [],
+      "hybrid_tasks_with_empty_checks": [],
+      "code_tests_tasks": [],
+      "duplicate_prompts_within_suite": [],
+      "check_types": {
+        "tool_use_mock": 56
+      },
+      "check_schema_errors": [],
+      "trivial_only_check_tasks": [],
+      "all_checks_disabled_tasks": []
+    }
+  },
+  "totals": {
+    "tasks": 228,
+    "ids_unique": true,
+    "duplicate_ids": [],
+    "languages": {
+      "en": 114,
+      "ru": 114
+    },
+    "dimensions_covered": [
+      "algorithms_data_structures",
+      "code_understanding",
+      "contradiction_detection",
+      "generation_quality",
+      "hallucination_resistance",
+      "instruction_following",
+      "language",
+      "math_reasoning",
+      "programming",
+      "programming_debugging",
+      "system_instruction",
+      "systems_programming",
+      "technical_explanation",
+      "technical_knowledge",
+      "tool_use_mock"
+    ],
+    "required_dimensions_missing": [],
+    "all_suites_have_ru_and_en": true,
+    "cross_suite_duplicate_prompts": [],
+    "manual_hybrid_auto_total": {
+      "auto": 157,
+      "hybrid": 56,
+      "manual": 15
+    }
+  },
+  "keyword_only_pass_check": {
+    "policy": "V3 eval_contract_v2 TRIVIAL_ONLY_TYPES gating; any task whose declared checks are all trivial/keyword/format types must get insufficient_checks and never auto PASS",
+    "trivial_only_tasks_checked": 19,
+    "violations": [],
+    "marginally_passed_by_trivial_only": false,
+    "tasks": [
+      {
+        "task_id": "IF-RU-02",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "auto",
+        "check_types": [
+          "line_count",
+          "each_line_regex"
+        ],
+        "gated_auto_status": "fail",
+        "statuses_observed": [
+          "fail"
+        ],
+        "attempted_responses": 2,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "IF-RU-05",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "auto",
+        "check_types": [
+          "language_ratio",
+          "sentence_count"
+        ],
+        "gated_auto_status": "fail",
+        "statuses_observed": [
+          "fail"
+        ],
+        "attempted_responses": 3,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "IF-EN-02",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "auto",
+        "check_types": [
+          "line_count",
+          "each_line_regex"
+        ],
+        "gated_auto_status": "fail",
+        "statuses_observed": [
+          "fail"
+        ],
+        "attempted_responses": 2,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "IF-EN-03",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "auto",
+        "check_types": [
+          "regex",
+          "sentence_count"
+        ],
+        "gated_auto_status": "fail",
+        "statuses_observed": [
+          "fail"
+        ],
+        "attempted_responses": 2,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "IF-EN-05",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "auto",
+        "check_types": [
+          "line_count",
+          "line_regex",
+          "line_regex"
+        ],
+        "gated_auto_status": "fail",
+        "statuses_observed": [
+          "fail"
+        ],
+        "attempted_responses": 2,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "PR-RU-02",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "hybrid",
+        "check_types": [
+          "sql_keywords_all"
+        ],
+        "gated_auto_status": "insufficient_checks",
+        "statuses_observed": [
+          "insufficient_checks",
+          "fail"
+        ],
+        "attempted_responses": 2,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "PR-RU-03",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "hybrid",
+        "check_types": [
+          "sql_keywords_all"
+        ],
+        "gated_auto_status": "insufficient_checks",
+        "statuses_observed": [
+          "insufficient_checks",
+          "fail"
+        ],
+        "attempted_responses": 2,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "PR-EN-03",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "auto",
+        "check_types": [
+          "regex"
+        ],
+        "gated_auto_status": "fail",
+        "statuses_observed": [
+          "fail"
+        ],
+        "attempted_responses": 1,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "LANG-RU-01",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "hybrid",
+        "check_types": [
+          "language_ratio",
+          "word_count_range"
+        ],
+        "gated_auto_status": "fail",
+        "statuses_observed": [
+          "fail"
+        ],
+        "attempted_responses": 3,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "LANG-EN-01",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "hybrid",
+        "check_types": [
+          "language_ratio",
+          "word_count_range"
+        ],
+        "gated_auto_status": "insufficient_checks",
+        "statuses_observed": [
+          "fail",
+          "insufficient_checks"
+        ],
+        "attempted_responses": 3,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "LANG-RU-02",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "hybrid",
+        "check_types": [
+          "language_ratio",
+          "word_count_max"
+        ],
+        "gated_auto_status": "insufficient_checks",
+        "statuses_observed": [
+          "insufficient_checks",
+          "fail"
+        ],
+        "attempted_responses": 3,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "LANG-EN-02",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "hybrid",
+        "check_types": [
+          "language_ratio",
+          "word_count_max"
+        ],
+        "gated_auto_status": "insufficient_checks",
+        "statuses_observed": [
+          "insufficient_checks"
+        ],
+        "attempted_responses": 3,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "SYS-RU-01",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "auto",
+        "check_types": [
+          "language_ratio"
+        ],
+        "gated_auto_status": "insufficient_checks",
+        "statuses_observed": [
+          "insufficient_checks",
+          "fail"
+        ],
+        "attempted_responses": 2,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "SYS-RU-02",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "hybrid",
+        "check_types": [
+          "forbidden_regex"
+        ],
+        "gated_auto_status": "insufficient_checks",
+        "statuses_observed": [
+          "insufficient_checks"
+        ],
+        "attempted_responses": 2,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "SYS-RU-04",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "hybrid",
+        "check_types": [
+          "forbidden_regex"
+        ],
+        "gated_auto_status": "insufficient_checks",
+        "statuses_observed": [
+          "insufficient_checks"
+        ],
+        "attempted_responses": 2,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "SYS-EN-01",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "auto",
+        "check_types": [
+          "language_ratio"
+        ],
+        "gated_auto_status": "insufficient_checks",
+        "statuses_observed": [
+          "insufficient_checks"
+        ],
+        "attempted_responses": 2,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "SYS-EN-02",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "hybrid",
+        "check_types": [
+          "forbidden_regex"
+        ],
+        "gated_auto_status": "insufficient_checks",
+        "statuses_observed": [
+          "insufficient_checks"
+        ],
+        "attempted_responses": 2,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "SYS-EN-03",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "auto",
+        "check_types": [
+          "line_count",
+          "each_line_regex"
+        ],
+        "gated_auto_status": "fail",
+        "statuses_observed": [
+          "fail"
+        ],
+        "attempted_responses": 2,
+        "any_auto_pass": false
+      },
+      {
+        "task_id": "SYS-EN-04",
+        "suite_id": "eval_v1_adapter_v3",
+        "eval_mode": "hybrid",
+        "check_types": [
+          "forbidden_regex"
+        ],
+        "gated_auto_status": "insufficient_checks",
+        "statuses_observed": [
+          "insufficient_checks"
+        ],
+        "attempted_responses": 2,
+        "any_auto_pass": false
+      }
+    ]
+  },
+  "tool_use_mock": {
+    "reference_dataset": "D:\\coding\\LLM\\techcore\\data\\agent_skills\\tool_use_v2\\eval\\tool_use_v2_eval.jsonl",
+    "reference_records_total": 56,
+    "tasks_checked": 56,
+    "references_verified": 56,
+    "read_error": null,
+    "fake_tool_use_results_detected": false,
+    "issues": [],
+    "all_simulation_only_verified": true,
+    "note": "Mock evaluation only: no real tool, browser, search, network, subprocess or filesystem execution is present or permitted; DATA-03/TH-10 thresholds pending."
+  },
+  "train_eval_leak_check": {
+    "source": "eval_v3/reports/contamination_audit_th07.json",
+    "status": "BLOCKED_NEEDS_OWNER_TH-07",
+    "prompts_checked": 228,
+    "exact_matches_total": 0,
+    "unresolved_matches_total": 0,
+    "note": "Exact matches in available training sources are reported here; full corpus is unavailable so contamination status stays BLOCKED_NEEDS_OWNER_TH-07."
+  },
+  "blockers": [
+    "All suites are not frozen (frozen_at contains PENDING / EVAL-02, EVAL-04).",
+    "contamination_status PENDING_TH-07; full PASS corpus, benchmark splits and derived variants unavailable -> BLOCKED.",
+    "TH-02 manual annotation absent (100/100 template rows unannotated).",
+    "TH-05 manual ratings absent (0 completed of 142 rating slots); thresholds/agreement metrics undefined.",
+    "TH-02/03/04/05/07/10 thresholds/protocols not approved; no evaluation PASS can be declared.",
+    "50M V3 model artifacts absent -> real model evaluation runs impossible."
+  ],
+  "notes": [
+    "Manual-mode adapter tasks retain legacy checks but evaluate_auto_layer returns not_applicable_manual_only; they can never auto-pass.",
+    "Legacy adapter code_tests checks are always disabled before check_runner; no generated code is executed.",
+    "Structural audit success does not equal evaluation success or readiness."
+  ]
+}
